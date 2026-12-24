@@ -107,6 +107,19 @@ h2{font-size:clamp(34px,4vw,48px);margin-bottom:14px}
 .cgrid p{margin:0;color:#cfd5e2;font-size:15px;overflow-wrap:anywhere}
 footer{background:#0e182e;color:#9aa3b6;font-size:13px;padding:22px 0}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.slider{position:relative;width:min(560px,100%)}
+.slider .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.slider .track::-webkit-scrollbar{display:none}
+.slider .slide{flex:0 0 100%;scroll-snap-align:center;margin:0}
+.slider .slide img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.slider figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:14px 4px 0;color:var(--esc)}
+.slider figcaption .nm{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.15}
+.slider figcaption .nm small{display:block;font:500 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#cfd5e2}
+.slider figcaption .pr{color:var(--oro);font-weight:500;font-size:18px}
+.slider figcaption .add,.slider figcaption .wa{font-size:14px}
+.slider .dots{display:flex;justify-content:center;gap:8px;padding-top:14px}
+.slider .dots button{width:9px;height:9px;border-radius:50%;border:1px solid var(--oro);background:transparent;padding:0;cursor:pointer}
+.slider .dots button[aria-current="true"]{background:var(--oro)}
 </style>
 <link rel="stylesheet" href="cart.css">
 </head>
@@ -125,7 +138,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <p>Invicta automáticos, ediciones de colaboración y nuestras líneas Nórdica y Persa. Precio visible, atención por WhatsApp y 5 días hábiles para cambio o devolución.</p>
 <div class="row"><a class="btn" href="#coleccion">Ver la colección</a><a class="btn ghost" id="waHero" href="#">Escríbenos por WhatsApp</a></div>
 </div>
-<div class="pic"><img src="img/p05.jpg" alt="MoonSwatch Mission to Earthphase Moonshine Gold Snoopy"></div>
+<div class="pic"><div class="slider" id="heroSlider" aria-roledescription="carrusel" aria-label="Piezas destacadas"><div class="track" id="heroTrack"><figure class="slide"><img src="img/p05.jpg" alt="MoonSwatch Mission to Earthphase Moonshine Gold Snoopy"></figure></div><div class="dots" id="heroDots"></div></div></div>
 </div>
 
 <div class="founders"><div class="wrap" style="padding-top:36px;padding-bottom:36px">
@@ -211,6 +224,19 @@ const TOPE='Supera el máximo por pago en línea: sepáralo con abono por WhatsA
 const buy=id=>{const s=BNCart.status(id);return s==='ok'?`<button class="add" type="button" data-add="${id}">Agregar al carrito</button>`:s==='tope'?`<span class="offline">${TOPE}</span>`:''};
 document.getElementById('combos').innerHTML=cat.combos.map(c=>`<article class="combo"><img src="img/${c.id}.jpg" alt="${c.nombre}" loading="lazy"><div class="in"><h3>${c.nombre}</h3><span class="was">${fmt(c.antes)}</span><span class="now">${fmt(c.precio)}</span><p>${c.desc}</p><a class="btn" href="${wa('Hola, me interesa el combo '+c.nombre)}">Lo quiero</a>${BNCart.status(c.id)==='ok'?`<button class="add" type="button" data-add="${c.id}">Agregar al carrito</button>`:BNCart.status(c.id)==='tope'?`<p class="offline" style="color:#cfd5e2">${TOPE}</p>`:''}</div></article>`).join('');
 const items=cat.items;
+// Slide de inicio: el Snoopy y 5 piezas destacadas (imágenes BN-IMG-0044, aprobadas el 24-dic).
+{const HERO=[['p05','img/p05.jpg'],['p08','img/slide/p08.jpg'],['p10','img/slide/p10.jpg'],['p11','img/slide/p11.jpg'],['p14','img/slide/p14.jpg'],['p16','img/slide/p16.jpg']];
+ const track=document.getElementById('heroTrack'),dots=document.getElementById('heroDots');
+ const act=x=>{const s=BNCart.status(x.id);return s==='ok'?`<button class="btn add" type="button" data-add="${x.id}">Agregar al carrito</button>`:`<a class="btn ghost wa" href="${wa('Hola, me interesa '+x.nombre)}">Consultar por WhatsApp</a>`};
+ track.innerHTML=HERO.map(([id,src],i)=>{const x=items.find(y=>y.id===id);if(!x)return '';return `<figure class="slide" aria-label="${i+1} de ${HERO.length}"><img src="${src}" alt="${x.nombre}" ${i?'loading="lazy"':''}><figcaption><span class="nm"><small>${x.linea}</small>${x.nombre}</span><span class="pr">${fmt(x.precio)}</span>${act(x)}</figcaption></figure>`}).join('');
+ const n=track.children.length;dots.innerHTML=[...Array(n)].map((_,i)=>`<button type="button" aria-label="Ver pieza ${i+1}"${i?'':' aria-current="true"'}></button>`).join('');
+ const go=i=>track.scrollTo({left:track.clientWidth*i});
+ dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b){go([...dots.children].indexOf(b));stop()}});
+ track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);[...dots.children].forEach((d,k)=>d.setAttribute('aria-current',k===i))},{passive:true});
+ let t=null;const stop=()=>{clearInterval(t);t=null};
+ const start=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||t)return;t=setInterval(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);go((i+1)%n)},5000)};
+ const sl=document.getElementById('heroSlider');['mouseenter','touchstart','focusin'].forEach(ev=>sl.addEventListener(ev,stop,{passive:true}));sl.addEventListener('mouseleave',start);
+ start();}
 const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');
 const draw=g=>{
  tabs.innerHTML=G.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${k===g}">${l}<small>${k==='t'?items.length:items.filter(x=>gama(x.precio)===k).length}</small></button>`).join('');
