@@ -200,6 +200,8 @@ const WA='https://wa.me/573108226054';
 const wa=t=>WA+'?text='+encodeURIComponent(t);
 const fmt=BNCart.fmt;
 const cat=await (await fetch('catalog.json',{cache:'no-store'})).json();
+// Piezas ya pagadas: pasan a «Bajo pedido» (se consultan por WhatsApp) hasta que se repongan.
+try{const r=await fetch(PAGOS+'/agotados',{signal:AbortSignal.timeout(3000)});if(r.ok){const a=new Set((await r.json()).agotados||[]);cat.items.forEach(i=>{if(a.has(i.id)&&i.estado==='d')i.estado='b'})}}catch(e){}
 BNCart.init(cat,{pagos:PAGOS,img:'img/',terminos:'politica-de-datos.html'});
 const st={d:['Disponible',''],p:['Preventa','pre'],b:['Bajo pedido','ped']};
 const gama=p=>p<=200000?'e':p<=800000?'m':'a';

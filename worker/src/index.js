@@ -4,9 +4,16 @@
 //    firma el cobro con el secreto de integridad de Wompi y devuelve la URL
 //    del checkout de Wompi. El navegador nunca decide el precio.
 // 2) GET /estado?id=...: consulta en Wompi el estado de una transacción.
+// 3) POST /wompi-evento: aviso de Wompi (verificado con el secreto de eventos).
+//    Si el pago quedó aprobado, las piezas pagadas pasan a «agotadas».
+// 4) GET /agotados: lista de piezas agotadas, que la página muestra como
+//    «Bajo pedido» (se consultan por WhatsApp) hasta que se repongan.
+//    Para reponer una pieza: en catalog.json se le pone "repuesto" con una
+//    fecha posterior a la venta.
 //
 // Variables: WOMPI_PUBLIC_KEY, CATALOG_URL, SITE_ORIGIN, REDIRECT_URL.
-// Secreto (solo en el panel de Cloudflare): WOMPI_INTEGRITY.
+// Secretos (solo en el panel de Cloudflare): WOMPI_INTEGRITY, WOMPI_EVENTS.
+// Almacén KV: AGOTADOS (una sola clave «agotados» con {código: fecha de venta}).
 
 const CHECKOUT = 'https://checkout.wompi.co/p/';
 
@@ -30,6 +37,44 @@ const sha256 = async s => {
 
 const api = key => (key || '').startsWith('pub_prod_')
   ? 'https://production.wompi.co/v1' : 'https://sandbox.wompi.co/v1';
+
+const KEY_AG = 'agotados';
+const leerVentas = async (env, fresco) => env.AGOTADOS
+  ? (await env.AGOTADOS.get(KEY_AG, fresco ? { type: 'json' } : { type: 'json', cacheTtl: 60 })) || {} : {};
+
+// Piezas agotadas: vendidas después de su última reposición.
+export function agotados(cat, ventas) {
+  const rep = Object.fromEntries(cat.items.map(i => [i.id, Date.parse(i.repuesto || '') || 0]));
+  return Object.keys(ventas).filter(id => id in rep && Date.parse(ventas[id]) > rep[id]);
+}
+// Aplica las agotadas a la lista: pasan a «b» (Bajo pedido, consultar por WhatsApp).
+export function conAgotados(cat, ids) {
+  const set = new Set(ids);
+  return { ...cat, items: cat.items.map(i => set.has(i.id) && i.estado === 'd' ? { ...i, estado: 'b' } : i) };
+}
+// Códigos comprados según la referencia BN-AAAAMMDD-xxxxxx-p30_p22; los combos se abren en sus relojes.
+export function piezasDeReferencia(cat, reference) {
+  const m = /^BN-\d{8}-[a-z0-9]+-([a-z0-9_]+)$/i.exec(reference || '');
+  if (!m) return [];
+  const combos = Object.fromEntries(cat.combos.map(c => [c.id, c.componentes]));
+  const items = new Set(cat.items.map(i => i.id));
+  return [...new Set(m[1].split('_').flatMap(id => combos[id] || [id]))].filter(id => items.has(id));
+}
+async function marcarVendidas(env, cat, reference, cuando) {
+  if (!env.AGOTADOS) throw new Error('Almacén de agotados sin conectar');
+  const piezas = piezasDeReferencia(cat, reference);
+  if (!piezas.length) return [];
+  const ventas = await leerVentas(env, true);
+  let cambio = false;
+  for (const id of piezas) if (!ventas[id] || Date.parse(ventas[id]) < Date.parse(cuando)) { ventas[id] = cuando; cambio = true; }
+  if (cambio) await env.AGOTADOS.put(KEY_AG, JSON.stringify(ventas));
+  return piezas;
+}
+const leerCatalogo = async env => {
+  const r = await fetch(env.CATALOG_URL, { cf: { cacheTtl: 60 } });
+  if (!r.ok) throw new Error('No pude leer la lista de precios');
+  return r.json();
+};
 
 // Reglas de venta en línea (las mismas que usa la página):
 // solo piezas «Disponible», combos con todas sus piezas disponibles,
@@ -69,9 +114,8 @@ const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim()
 async function checkout(req, env, h) {
   if (!env.WOMPI_PUBLIC_KEY || !env.WOMPI_INTEGRITY) return json({ error: 'Pago no configurado todavía' }, 503, h);
   let body; try { body = await req.json(); } catch { return json({ error: 'Solicitud inválida' }, 400, h); }
-  const r = await fetch(env.CATALOG_URL, { cf: { cacheTtl: 60 } });
-  if (!r.ok) return json({ error: 'No pude leer la lista de precios' }, 502, h);
-  const cat = await r.json();
+  let cat; try { cat = await leerCatalogo(env); } catch (e) { return json({ error: e.message }, 502, h); }
+  cat = conAgotados(cat, agotados(cat, await leerVentas(env, true)));
   let priced; try { priced = priceCart(cat, body.items); } catch (e) { return json({ error: e.message }, 400, h); }
 
   const c = body.cliente || {};
@@ -119,7 +163,39 @@ async function estado(url, env, h) {
   const r = await fetch(`${api(env.WOMPI_PUBLIC_KEY)}/transactions/${id}`);
   if (!r.ok) return json({ error: 'Transacción no encontrada' }, 404, h);
   const t = (await r.json()).data || {};
+  // Respaldo del aviso de Wompi: si el pago está aprobado, se marcan las piezas.
+  if (t.status === 'APPROVED' && env.AGOTADOS) {
+    try { await marcarVendidas(env, await leerCatalogo(env), t.reference, t.finalized_at || t.created_at || new Date().toISOString()); } catch {}
+  }
   return json({ status: t.status, reference: t.reference, total: (t.amount_in_cents || 0) / 100, metodo: t.payment_method_type }, 200, h);
+}
+
+// Aviso de Wompi. Firma: SHA256 de los valores de signature.properties
+// (dentro de data), el timestamp y el secreto de eventos.
+export async function eventoValido(ev, secreto) {
+  const sig = ev && ev.signature;
+  if (!secreto || !sig || !Array.isArray(sig.properties) || !sig.checksum || ev.timestamp == null) return false;
+  const val = path => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), ev.data);
+  const base = sig.properties.map(p => { const v = val(p); return v == null ? '' : String(v); }).join('') + String(ev.timestamp) + secreto;
+  return (await sha256(base)) === String(sig.checksum).toLowerCase();
+}
+
+async function evento(req, env) {
+  let ev; try { ev = await req.json(); } catch { return new Response('json', { status: 400 }); }
+  if (!(await eventoValido(ev, env.WOMPI_EVENTS))) return new Response('firma', { status: 401 });
+  const t = ev.data && ev.data.transaction;
+  if (ev.event !== 'transaction.updated' || !t || t.status !== 'APPROVED') return new Response('ok');
+  try {
+    const cuando = ev.sent_at || new Date(Number(ev.timestamp) * 1000).toISOString();
+    await marcarVendidas(env, await leerCatalogo(env), t.reference, cuando);
+  } catch (e) { return new Response('error', { status: 500 }); } // Wompi reintenta
+  return new Response('ok');
+}
+
+async function listaAgotados(env, h) {
+  let ids = [];
+  try { const cat = await leerCatalogo(env); ids = agotados(cat, await leerVentas(env, false)); } catch {}
+  return json({ agotados: ids }, 200, { ...h, 'Cache-Control': 'max-age=30' });
 }
 
 export default {
@@ -129,11 +205,15 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'POST' && url.pathname === '/checkout') return checkout(req, env, h);
     if (req.method === 'GET' && url.pathname === '/estado') return estado(url, env, h);
+    if (req.method === 'POST' && url.pathname === '/wompi-evento') return evento(req, env);
+    if (req.method === 'GET' && url.pathname === '/agotados') return listaAgotados(env, h);
     // Diagnóstico sin revelar claves: solo dice qué está configurado.
     const pk = env.WOMPI_PUBLIC_KEY || '', sec = env.WOMPI_INTEGRITY || '';
-    return json({ ok: true, servicio: 'Bisel Norte · pagos', version: 2,
+    return json({ ok: true, servicio: 'Bisel Norte · pagos', version: 3,
       llave_publica: pk ? (pk.startsWith('pub_test_') ? 'pruebas' : pk.startsWith('pub_prod_') ? 'produccion' : 'desconocida') : 'falta',
-      secreto_integridad: sec ? (/test/i.test(sec.slice(0, 12)) ? 'pruebas' : /prod/i.test(sec.slice(0, 12)) ? 'produccion' : 'presente') : 'falta' },
+      secreto_integridad: sec ? (/test/i.test(sec.slice(0, 12)) ? 'pruebas' : /prod/i.test(sec.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',
+      secreto_eventos: env.WOMPI_EVENTS ? (/test/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'pruebas' : /prod/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',
+      almacen_agotados: env.AGOTADOS ? 'conectado' : 'falta' },
       url.pathname === '/' ? 200 : 404, h);
   },
 };
