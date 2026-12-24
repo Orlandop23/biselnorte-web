@@ -3,7 +3,8 @@
 .cartbtn b{background:var(--oro);color:var(--noche);border-radius:10px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;text-align:center}
 .add{font:500 14px Inter,sans-serif;min-height:44px;border:1px solid var(--noche);background:var(--noche);color:var(--esc);border-radius:2px;cursor:pointer;margin-top:10px}
 .add[aria-pressed=true]{background:transparent;color:var(--noche)}
-.combo .add{border-color:var(--oro);background:transparent;color:var(--esc);padding:0 18px;margin:0 0 0 8px}
+.combo .btn,.combo .add{margin:8px 8px 0 0}
+.combo .add{border-color:var(--oro);background:transparent;color:var(--esc);padding:0 18px}
 .combo .add[aria-pressed=true]{background:var(--oro);color:var(--noche)}
 .card .wa{margin-top:4px}
 .offline{font-size:12.5px;color:var(--mute);margin-top:8px}
