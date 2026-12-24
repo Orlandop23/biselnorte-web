@@ -1,7 +1,11 @@
 {
  "nota": "Fuente: hoja de carga v5 (22-dic), precios del 21-dic. Única lista de precios: la página y la función de pago la leen.",
  "tope_por_pago": 2500000,
- "envio": null,
+ "envio": {
+  "precio": 50000,
+  "ciudad": "Cartagena",
+  "texto": "Envío solo a Cartagena: $50.000. Para el resto del país, escríbenos por WhatsApp."
+ },
  "combos": [
   {
    "id": "p01",

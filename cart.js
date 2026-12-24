@@ -12,7 +12,8 @@ window.BNCart = (() => {
     const x = find(id); if (!x) return 'no';
     const comps = parts(id).map(p => cat.items.find(i => i.id === p));
     if (!comps.every(i => i && i.estado === 'd')) return 'no';
-    if (cat.tope_por_pago && x.precio > cat.tope_por_pago) return 'tope';
+    const envio = cat.envio && Number.isInteger(cat.envio.precio) ? cat.envio.precio : 0;
+    if (cat.tope_por_pago && x.precio + envio > cat.tope_por_pago) return 'tope';
     return 'ok';
   };
   const conflict = (ids, id) => {
@@ -61,8 +62,8 @@ ${cat.envio && cat.envio.texto ? `<p class="safe">${cat.envio.texto}</p>` : ''}
 <label>Correo<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
 <label>Celular<input name="celular" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="15" placeholder="3001234567"></label>
 <label>Dirección de entrega<input name="direccion" autocomplete="street-address" required maxlength="120"></label>
-<label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="60" value="Cartagena"></label>
-<label>Departamento<input name="departamento" autocomplete="address-level1" maxlength="60" value="Bolívar"></label>
+${cat.envio && cat.envio.ciudad ? `<label>Ciudad<input name="ciudad" value="${cat.envio.ciudad}" readonly></label>` : `<label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="60"></label>
+<label>Departamento<input name="departamento" autocomplete="address-level1" maxlength="60"></label>`}
 <label class="chk"><input type="checkbox" name="ok" required><span>Acepto los términos de compra y el tratamiento de mis datos para entregar el pedido.${cfg.terminos ? ` <a href="${cfg.terminos}" target="_blank" rel="noopener">Leer</a>` : ''}</span></label>
 <p class="msg err" id="payErr" hidden></p>
 <button class="btn pay" type="submit" ${ready ? '' : 'disabled'}>${ready ? 'Pagar ' + fmt(t.total) + ' con Wompi' : 'El pago en línea se activa pronto'}</button>

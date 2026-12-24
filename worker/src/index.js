@@ -81,6 +81,9 @@ async function checkout(req, env, h) {
   };
   if (!cliente.nombre || !/^\S+@\S+\.\S+$/.test(cliente.email) || cliente.celular.length < 10 || !cliente.direccion || !cliente.ciudad)
     return json({ error: 'Faltan datos del cliente' }, 400, h);
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  if (cat.envio && cat.envio.ciudad && norm(cliente.ciudad) !== norm(cat.envio.ciudad))
+    return json({ error: `Por ahora solo enviamos a ${cat.envio.ciudad}` }, 400, h);
 
   // La referencia lleva la fecha, un sufijo aleatorio y los códigos comprados,
   // para saber qué se pagó al verla en el panel de Wompi.
