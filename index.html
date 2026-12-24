@@ -108,11 +108,13 @@ h2{font-size:clamp(34px,4vw,48px);margin-bottom:14px}
 footer{background:#0e182e;color:#9aa3b6;font-size:13px;padding:22px 0}
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="cart.css">
 </head>
 <body>
 <header><div class="wrap">
 <a class="mark" href="#inicio">BISEL NORTE</a>
 <nav><a href="#navidad">Navidad</a><a href="#coleccion">Colección</a><a href="#nosotros">Quiénes somos</a><a href="#contacto">Contacto</a></nav>
+<button class="cartbtn" type="button" data-open-cart aria-label="Abrir carrito">Carrito <b data-count>0</b></button>
 <a class="btn" id="waTop" href="#">WhatsApp</a>
 </div></header>
 
@@ -186,63 +188,38 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 <div><h3>Compra a satisfacción</h3><p>5 días hábiles para cambio o devolución, sin uso, con caja y etiquetas.</p></div>
 </div>
 </div></section>
-<footer><div class="wrap"><span>Bisel Norte · una marca de OZD Technologies · Cartagena, Colombia</span><span>Imágenes de referencia salvo indicación</span></div></footer>
+<dialog class="cart" id="cart" aria-label="Carrito"><div class="top"><h2>Tu carrito</h2><button class="x" type="button" aria-label="Cerrar">×</button></div><div class="body" id="cartBody"></div></dialog>
+<footer><div class="wrap"><span>Bisel Norte · una marca de OZD Technologies · Cartagena, Colombia</span><span>Imágenes de referencia salvo indicación · <a href="politica-de-datos.html" style="color:inherit">Política de datos</a></span></div></footer>
 
+<script src="cart.js"></script>
 <script>
-{
+(async () => {
+// PAGOS = dirección de la función de pago en Cloudflare.
+const PAGOS = 'https://biselnorte-pagos.orlando-bfc.workers.dev';
 const WA='https://wa.me/573108226054';
 const wa=t=>WA+'?text='+encodeURIComponent(t);
-const fmt=n=>'$'+n.toLocaleString('es-CO').replace(/,/g,'.');
-// Hoja de carga v5 (22-dic), precios del 21-dic
-const combos=[
-['p01','Trío Pro Diver',2999900,3899700,'Tres Invicta automáticos de 40 mm: esfera negra, azul y champaña.'],
-['p02','Él, ella y tú',1799900,1998800,'Invicta Pro Diver 8928OB, Ascua y Magma.'],
-['p03','Trío Verde Océano',2499900,3289700,'Invicta 47395, Grand Diver 48887 y 44715.'],
-['p04','Trío Automático',949900,1927900,'Glaciar, Aurora y Escarcha, con la máquina a la vista. Hasta el 6 de enero.'],
-['p31','Guardia Persa',799900,949800,'Escarcha (automático) e Inmortal (cuarzo, pieza única).']];
-// [img, nombre, línea, spec, precio, estado d/p/b, nota]
-const items=[
-['p05','MoonSwatch Mission to Earthphase Moonshine Gold · Snoopy','Omega × Swatch','Bioceramic, 42 mm · Cuarzo con cronógrafo',4899000,'d'],
-['p06','Royal Pop Ocho Negro','Audemars Piguet × Swatch','Bioceramic blanco, con brazalete blanco · Sistem51, cuerda manual',3999900,'b'],
-['p07','Bulova Latin GRAMMY 97A186','Bulova','Oro rosa, corazón abierto · Automático',2599900,'b'],
-['p08','Invicta Grand Diver 48887','Invicta','47 mm, pulsera de malla · Automático Miyota 8215',1489900,'d'],
-['p09','Invicta Pro Diver 8927OB','Invicta','Esfera negra, 40 mm · Automático Seiko NH35A',1299900,'d'],
-['p10','Invicta Pro Diver 8928OB','Invicta','Esfera azul, 40 mm · Automático Seiko NH35A',1299900,'d'],
-['p11','Invicta Pro Diver 47395','Invicta','Esfera champaña, bisel verde, 40 mm · Automático',1299900,'d'],
-['p12','Invicta S1 Rally 69845','Invicta','Esfera esqueleto, 50 mm · Llega del 16 al 31 de diciembre',1299900,'p'],
-['p13','Fiordo','Línea Nórdica','Esfera esqueleto, dos versiones · Cuarzo',299900,'d'],
-['p14','Glaciar','Línea Nórdica','Azul hielo, corazón abierto · Automático',689000,'d'],
-['p15','Aurora','Línea Nórdica','Esfera plateada, cuero marrón · Automático',689000,'d'],
-['p16','Escarcha','Línea Persa','Esfera texturizada, calendario · Automático',549900,'d'],
-['p17','Magma','Línea Nórdica','Caja tonneau negra, correa roja · Cuarzo',499900,'d'],
-['p18','Invicta Pro Diver 44715','Invicta','Esfera azul claro, 43 mm · Cuarzo',499900,'d'],
-['p19','Volcán','Línea Nórdica','Caja octogonal roja, 40 mm · Cuarzo · Llega en enero',119000,'p'],
-['p20','Témpano','Línea Nórdica','Caja transparente, esqueleto · Cuarzo',399900,'d'],
-['p21','Tundra','Línea Nórdica','Esfera café, números romanos · Cuarzo',149000,'d'],
-['p22','Ascua','Línea Nórdica · Dama','Oro rosa con piedras · Cuarzo',199000,'d'],
-['p23','Basalto','Línea Nórdica','Negro mate, calendario · Cuarzo',99000,'d'],
-['p24','Brasa','Línea Nórdica','Oro rosa, esfera negra · Cuarzo',149900,'d'],
-['p25','Noche Polar','Línea Nórdica','Esfera negra, correa marrón · Cuarzo · Llega en enero',199900,'p'],
-['p26','Set Cuatro Elementos','Línea Nórdica','4 relojes de cuarzo con correa de cuero',149900,'d','Promo de fiestas: los 4 por $149.900. Por separado, $49.900 cada uno.'],
-['p27','Taiga','Línea Nórdica','Octogonal negro, esfera verde · Cuarzo',149000,'d'],
-['p28','Musgo','Línea Nórdica','Verde oliva, pulsera integrada · Cuarzo',99000,'d'],
-['p29','Ámbar','Línea Nórdica','Caja y esfera doradas · Cuarzo',49900,'d'],
-['p30','Inmortal','Línea Persa','40 mm · Cuarzo: la esfera dice «Automatic», pero su máquina es de cuarzo',399900,'d','Pieza única.']];
+const fmt=BNCart.fmt;
+const cat=await (await fetch('catalog.json',{cache:'no-store'})).json();
+BNCart.init(cat,{pagos:PAGOS,img:'img/',terminos:'politica-de-datos.html'});
 const st={d:['Disponible',''],p:['Preventa','pre'],b:['Bajo pedido','ped']};
 const gama=p=>p<=200000?'e':p<=800000?'m':'a';
 const G=[['t','Todas'],['e','De entrada'],['m','Media'],['a','Media/alta']];
 const NOTE='Piezas de alta demanda: comunícate con la tienda para consultar disponibilidad.';
-document.getElementById('combos').innerHTML=combos.map(([i,n,p,w,d])=>`<article class="combo"><img src="img/${i}.jpg" alt="${n}" loading="lazy"><div class="in"><h3>${n}</h3><span class="was">${fmt(w)}</span><span class="now">${fmt(p)}</span><p>${d}</p><a class="btn" href="${wa('Hola, me interesa el combo '+n)}">Lo quiero</a></div></article>`).join('');
+const TOPE='Supera el máximo por pago en línea: sepáralo con abono por WhatsApp.';
+const buy=id=>{const s=BNCart.status(id);return s==='ok'?`<button class="add" type="button" data-add="${id}">Agregar al carrito</button>`:s==='tope'?`<span class="offline">${TOPE}</span>`:''};
+document.getElementById('combos').innerHTML=cat.combos.map(c=>`<article class="combo"><img src="img/${c.id}.jpg" alt="${c.nombre}" loading="lazy"><div class="in"><h3>${c.nombre}</h3><span class="was">${fmt(c.antes)}</span><span class="now">${fmt(c.precio)}</span><p>${c.desc}</p><a class="btn" href="${wa('Hola, me interesa el combo '+c.nombre)}">Lo quiero</a>${BNCart.status(c.id)==='ok'?`<button class="add" type="button" data-add="${c.id}">Agregar al carrito</button>`:BNCart.status(c.id)==='tope'?`<p class="offline" style="color:#cfd5e2">${TOPE}</p>`:''}</div></article>`).join('');
+const items=cat.items;
 const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');
 const draw=g=>{
- tabs.innerHTML=G.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${k===g}">${l}<small>${k==='t'?items.length:items.filter(x=>gama(x[4])===k).length}</small></button>`).join('');
- grid.innerHTML=items.filter(x=>g==='t'||gama(x[4])===g).sort((a,b)=>b[4]-a[4]).map(([i,n,l,s,p,e,extra])=>`<article class="card"><div class="im"><img src="img/${i}.jpg" alt="${n}" loading="lazy"><span class="tag ${st[e][1]}">${st[e][0]}</span></div><div class="in"><span class="line">${l}</span><h3>${n}</h3><span class="spec">${s}</span>${extra?`<span class="note">${extra}</span>`:''}${e==='b'?`<span class="note">${NOTE}</span>`:''}<span class="pr">${fmt(p)}</span><a class="wa" href="${wa('Hola, me interesa '+n)}">Consultar por WhatsApp →</a></div></article>`).join('');
+ tabs.innerHTML=G.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${k===g}">${l}<small>${k==='t'?items.length:items.filter(x=>gama(x.precio)===k).length}</small></button>`).join('');
+ grid.innerHTML=items.filter(x=>g==='t'||gama(x.precio)===g).sort((a,b)=>b.precio-a.precio).map(x=>`<article class="card"><div class="im"><img src="img/${x.id}.jpg" alt="${x.nombre}" loading="lazy"><span class="tag ${st[x.estado][1]}">${st[x.estado][0]}</span></div><div class="in"><span class="line">${x.linea}</span><h3>${x.nombre}</h3><span class="spec">${x.spec}</span>${x.nota?`<span class="note">${x.nota}</span>`:''}${x.estado==='b'?`<span class="note">${NOTE}</span>`:''}<span class="pr">${fmt(x.precio)}</span>${buy(x.id)}<a class="wa" href="${wa('Hola, me interesa '+x.nombre)}">Consultar por WhatsApp →</a></div></article>`).join('');
+ BNCart.paint();
 };
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)draw(b.dataset.g)});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.g)draw(b.dataset.g)});
 draw('t');
 for(const id of['waTop','waHero','waFoot'])document.getElementById(id).href=wa('Hola, vengo de la página de Bisel Norte');
 document.getElementById('waAsk').href=wa('Hola, estoy buscando un reloj que no vi en la página: ');
-}
+})();
 </script>
 </body>
 </html>
