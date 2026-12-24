@@ -116,7 +116,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .slider figcaption .nm{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.15}
 .slider figcaption .nm small{display:block;font:500 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#cfd5e2}
 .slider figcaption .pr{color:var(--oro);font-weight:500;font-size:18px}
-.slider figcaption .add,.slider figcaption .wa{font-size:14px}
+.slider figcaption .add,.slider figcaption .wa{font-size:14px;min-height:40px;padding:0 16px;border:1px solid var(--oro);background:var(--oro);color:var(--noche);border-radius:2px;cursor:pointer}
+.slider figcaption .add[aria-pressed="true"]{background:transparent;color:var(--esc)}
+.slider figcaption .wa{background:transparent;color:var(--esc);display:inline-flex;align-items:center;text-decoration:none}
 .slider .dots{display:flex;justify-content:center;gap:8px;padding-top:14px}
 .slider .dots button{width:9px;height:9px;border-radius:50%;border:1px solid var(--oro);background:transparent;padding:0;cursor:pointer}
 .slider .dots button[aria-current="true"]{background:var(--oro)}
