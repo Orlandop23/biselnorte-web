@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Tu pago · Bisel Norte</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#14213D;--oro:#B08D57;--esc:#F6F3EC;--mute:#5d6577}
+body{margin:0;background:var(--esc);color:var(--noche);font:16px/1.6 Inter,system-ui,sans-serif}
+header{background:var(--noche);padding:18px 20px}header a{font-family:"Cormorant Garamond",serif;letter-spacing:.32em;color:var(--oro);text-decoration:none;font-size:22px}
+main{max-width:560px;margin:48px auto;padding:0 20px}
+h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:40px;line-height:1.1;margin:0 0 12px}
+p{margin:0 0 14px}.mute{color:var(--mute);font-size:14px}
+ul{padding-left:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;background:var(--oro);color:var(--noche);text-decoration:none;font-weight:500;border:0;font-size:15px;cursor:pointer;margin:6px 8px 6px 0}
+.btn.ghost{background:transparent;border:1px solid var(--noche)}
+</style></head>
+<body><header><a href="./">BISEL NORTE</a></header>
+<main id="m"><h1>Consultando tu pago…</h1></main>
+<script>
+(async () => {
+const PAGOS = '';
+const WA = 'https://wa.me/573108226054?text=';
+const fmt = n => '$' + n.toLocaleString('es-CO').replace(/,/g, '.');
+const m = document.getElementById('m');
+const id = new URLSearchParams(location.search).get('id');
+const last = JSON.parse(localStorage.getItem('bn_last') || 'null');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if (!id || !PAGOS) { m.innerHTML = '<h1>No encontramos el pago</h1><p>Si pagaste, escríbenos por WhatsApp con tu comprobante.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, hice un pago en la página de Bisel Norte') + '">Escribir por WhatsApp</a>'; return; }
+try {
+  const r = await fetch(PAGOS + '/estado?id=' + encodeURIComponent(id)); const t = await r.json();
+  if (!r.ok) throw new Error(t.error);
+  const lista = last && last.ref === t.reference ? '<ul>' + last.items.map(i => '<li>' + esc(i.nombre) + ' · ' + fmt(i.precio) + '</li>').join('') + '</ul>' : '';
+  const ref = esc(t.reference);
+  if (t.status === 'APPROVED') {
+    localStorage.removeItem('bn_cart');
+    m.innerHTML = '<h1>¡Pago aprobado!</h1><p>Gracias por tu compra. Recibimos ' + fmt(t.total) + '.</p>' + lista + '<p class="mute">Referencia: ' + ref + '</p><p>Escríbenos para coordinar la entrega.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, pagué el pedido ' + t.reference + ' en la página de Bisel Norte. Quiero coordinar la entrega.') + '">Coordinar entrega por WhatsApp</a><a class="btn ghost" href="./">Volver a la tienda</a>';
+  } else if (t.status === 'PENDING') {
+    m.innerHTML = '<h1>Tu pago está en proceso</h1><p>Wompi aún no confirma el pago. Vuelve a consultar en un minuto.</p><p class="mute">Referencia: ' + ref + '</p><button class="btn" onclick="location.reload()">Consultar de nuevo</button>';
+  } else {
+    m.innerHTML = '<h1>El pago no se completó</h1><p>No se hizo ningún cobro. Tu carrito sigue guardado para que lo intentes otra vez.</p><p class="mute">Referencia: ' + ref + '</p><a class="btn" href="./">Volver al carrito</a><a class="btn ghost" href="' + WA + encodeURIComponent('Hola, tuve un problema pagando en la página de Bisel Norte (referencia ' + t.reference + ').') + '">Pedir ayuda por WhatsApp</a>';
+  }
+} catch (e) {
+  m.innerHTML = '<h1>No pudimos consultar el pago</h1><p>Si pagaste, escríbenos por WhatsApp con tu comprobante.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, hice un pago en la página de Bisel Norte') + '">Escribir por WhatsApp</a>';
+}
+})();
+</script></body></html>

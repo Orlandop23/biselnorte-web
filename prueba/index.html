@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba · Bisel Norte</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Bisel Norte, relojería en Cartagena: Invicta automáticos, ediciones de colaboración y las líneas Nórdica y Persa. Precios visibles y atención por WhatsApp. Una marca de OZD Technologies.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--noche:#14213D;--oro:#B08D57;--esc:#F6F3EC;--ink:#14213D;--mute:#5d6577;--line:#e3ddd0;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--esc);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.draft{background:var(--oro);color:var(--noche);text-align:center;font-size:13px;padding:6px 12px}
+header{position:sticky;top:0;z-index:5;background:var(--noche);color:var(--esc)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.mark{font-family:"Cormorant Garamond",serif;font-size:24px;letter-spacing:.32em;color:var(--oro);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:14px}
+nav a{text-decoration:none;opacity:.85}nav a:hover{opacity:1;color:var(--oro)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:2px;text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--oro);background:var(--oro);color:var(--noche)}
+.btn.ghost{background:transparent;color:inherit}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--oro);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--noche);color:var(--esc);min-height:560px}
+.hero .txt{padding:72px clamp(20px,6vw,88px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.hero h1{font-size:clamp(40px,5.4vw,68px)}
+.hero p{max-width:34em;color:#cfd5e2;margin:0}
+.hero .pic{background:#14213D;display:grid;place-items:center;padding:24px}
+.hero .pic img{width:min(560px,100%);aspect-ratio:1;object-fit:cover}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+section{padding:80px 0}
+.kick{color:var(--oro);font-size:14px;font-weight:500;margin:0 0 10px}
+h2{font-size:clamp(34px,4vw,48px);margin-bottom:14px}
+.lead{max-width:44em;color:var(--mute);margin:0 0 36px}
+.founders{background:var(--white);border-bottom:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:center}
+.person{display:flex;gap:18px;align-items:center}
+.ph{width:96px;height:96px;border-radius:50%;flex:none;object-fit:cover;background:var(--esc);border:1px dashed var(--oro);display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;padding:8px}
+.person b{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600;display:block;line-height:1.1}
+.person span{color:var(--mute);font-size:14px}
+.logos{display:flex;gap:28px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.logos small{display:block;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+.bnlogo{font-family:"Cormorant Garamond",serif;letter-spacing:.3em;color:var(--oro);font-size:22px;text-align:center;border-bottom:1px solid var(--oro);padding-bottom:4px}
+.xmas{background:var(--noche);color:var(--esc)}
+.xmas .lead{color:#cfd5e2}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.combo{scroll-snap-align:start;background:#1b2a4b;border:1px solid #2b3b60}
+.combo img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.combo .in{padding:18px}
+.combo h3{font-size:26px;margin-bottom:6px}
+.combo .was{text-decoration:line-through;color:#9aa3b6;font-size:14px;margin-right:8px}
+.combo .now{color:var(--oro);font-size:20px;font-weight:500}
+.combo p{font-size:14px;color:#cfd5e2;margin:8px 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.tabs button{font:500 14px Inter,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--noche);background:transparent;color:var(--noche);border-radius:22px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--noche);color:var(--esc)}
+.tabs small{opacity:.7;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:22px}
+.card{background:var(--white);border:1px solid var(--line);display:flex;flex-direction:column}
+.card .im{position:relative;background:#F4F0E8}
+.card img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.tag{position:absolute;top:10px;left:10px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:12px;background:var(--esc);color:var(--noche)}
+.tag.pre{background:var(--oro);color:var(--noche)}.tag.ped{background:var(--noche);color:var(--esc)}
+.card .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .line{font-size:12px;color:var(--mute)}
+.card h3{font-size:24px}
+.card .spec{font-size:13px;color:var(--mute)}
+.card .note{font-size:12.5px;color:#7a5f33;background:#f6efe2;padding:6px 8px;margin-top:4px}
+.card .pr{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin-top:auto;padding-top:8px}
+.card .wa{font-size:14px;color:var(--noche);font-weight:500;min-height:44px;display:flex;align-items:center;text-decoration:none;border-top:1px solid var(--line);margin-top:10px}
+.card .wa:hover{color:var(--oro)}
+.ask{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:48px 0}
+.ask .wrap{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ask h2{font-size:clamp(28px,3vw,38px);margin:0}
+.ask p{margin:6px 0 0;color:var(--mute)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+.bio{background:var(--white);border:1px solid var(--line);padding:28px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px}
+.bio .ph{width:120px;height:120px}
+.bio h3{font-size:30px}
+.bio .role{color:var(--oro);font-size:14px;font-weight:500;margin:4px 0 10px}
+.bio p{margin:0 0 10px;font-size:15px}
+.bio ul{margin:0 0 12px;padding-left:18px;font-size:15px}
+.bio .pend{font-size:13px;color:#7a5f33;background:#f6efe2;padding:8px 10px}
+.bio a{font-size:14px}.bio .links{margin:0;line-height:2}
+.ozd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;margin-bottom:40px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1}.ozd{grid-template-columns:minmax(0,1fr)}.logos{justify-content:flex-start}}
+@media(max-width:520px){.bio{grid-template-columns:minmax(0,1fr)}nav{display:none}}
+.contact{background:var(--noche);color:var(--esc)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+.cgrid h3{font-size:22px;color:var(--oro);margin-bottom:8px}
+.cgrid p{margin:0;color:#cfd5e2;font-size:15px;overflow-wrap:anywhere}
+footer{background:#0e182e;color:#9aa3b6;font-size:13px;padding:22px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<link rel="stylesheet" href="../cart.css">
+</head>
+<body>
+<div class="testbar">Versión de prueba del carrito. No es la página pública y los pagos son de prueba.</div>
+<header><div class="wrap">
+<a class="mark" href="#inicio">BISEL NORTE</a>
+<nav><a href="#navidad">Navidad</a><a href="#coleccion">Colección</a><a href="#nosotros">Quiénes somos</a><a href="#contacto">Contacto</a></nav>
+<button class="cartbtn" type="button" data-open-cart aria-label="Abrir carrito">Carrito <b data-count>0</b></button>
+<a class="btn" id="waTop" href="#">WhatsApp</a>
+</div></header>
+
+<div class="hero" id="inicio">
+<div class="txt">
+<p class="kick">Relojería · Cartagena, Colombia</p>
+<h1>Relojes para llevar el tiempo con estilo</h1>
+<p>Invicta automáticos, ediciones de colaboración y nuestras líneas Nórdica y Persa. Precio visible, atención por WhatsApp y 5 días hábiles para cambio o devolución.</p>
+<div class="row"><a class="btn" href="#coleccion">Ver la colección</a><a class="btn ghost" id="waHero" href="#">Escríbenos por WhatsApp</a></div>
+</div>
+<div class="pic"><img src="../img/p05.jpg" alt="MoonSwatch Mission to Earthphase Moonshine Gold Snoopy"></div>
+</div>
+
+<div class="founders"><div class="wrap" style="padding-top:36px;padding-bottom:36px">
+<div class="fgrid">
+<div class="person"><img class="ph" src="../img/zuleima.jpg" alt="Zuleima Castro Chartuni"><div><b>Zuleima Castro Chartuni</b><span>Socia fundadora</span></div></div>
+<div class="person"><img class="ph" src="../img/orlando.jpg" alt="Orlando Peña Alvis"><div><b>Orlando Peña Alvis</b><span>Socio fundador</span></div></div>
+<div class="logos">
+<div><div class="bnlogo">BISEL NORTE</div><small>Relojería</small></div>
+<div>
+<img src="../img/ozd_horizontal.png" alt="OZD Technologies" style="width:150px;display:block">
+<small>Implementación de IA</small></div>
+</div>
+</div></div></div>
+
+<section class="xmas" id="navidad"><div class="wrap">
+<p class="kick">Navidad 2026</p>
+<h2>Combos para regalar</h2>
+<p class="lead">Relojes que se ven bien juntos, a un precio menor que por separado.</p>
+<div class="rail" id="combos"></div>
+</div></section>
+
+<section id="coleccion"><div class="wrap">
+<p class="kick">Colección</p>
+<h2>Elige por gama</h2>
+<p class="lead">Precios en pesos colombianos. Las fotos son las de nuestro catálogo de Navidad y Año Nuevo.</p>
+<div class="tabs" role="group" aria-label="Filtrar por gama" id="tabs"></div>
+<div class="grid" id="grid"></div>
+</div></section>
+
+<div class="ask"><div class="wrap">
+<div><h2>¿No ves la pieza que buscas?</h2><p>Cuéntanos qué reloj quieres y te ayudamos a conseguirlo bajo pedido.</p></div>
+<a class="btn" id="waAsk" href="#">Preguntar por WhatsApp</a>
+</div></div>
+
+<section id="nosotros"><div class="wrap">
+<div class="ozd">
+<div><p class="kick">Quiénes somos</p><h2>Bisel Norte es una marca de OZD Technologies</h2>
+<p class="lead" style="margin-bottom:0">OZD Technologies es la empresa de Orlando y Zuleima en Cartagena. Además de la relojería, implementa flujos de automatización con inteligencia artificial en empresas.</p></div>
+<img src="../img/ozd_horizontal.png" alt="OZD Technologies" style="width:220px">
+</div>
+<div class="team">
+<article class="bio"><img class="ph" src="../img/zuleima.jpg" alt="Zuleima Castro Chartuni"><div>
+<h3>Zuleima Castro Chartuni</h3><p class="role">Socia fundadora · Ventas y relaciones internacionales</p>
+<ul><li>Ventas y relaciones internacionales aplicadas a la medicina</li></ul>
+<p class="links"><a href="https://www.instagram.com/dra.zuleima_castro.dermato">Instagram: @dra.zuleima_castro.dermato</a><br><a href="mailto:zuleima@ozdtechnologies.com">zuleima@ozdtechnologies.com</a></p></div></article>
+<article class="bio"><img class="ph" src="../img/orlando.jpg" alt="Orlando Peña Alvis"><div>
+<h3>Orlando Peña Alvis</h3><p class="role">Socio fundador · IA, procesos y proyectos</p>
+<p>Ingeniero industrial con énfasis en logística y operaciones. Ha liderado operaciones en más de 90 puertos, con mejora de procesos y procedimientos.</p>
+<ul><li>Desarrollo con inteligencia artificial</li><li>Implementación de procesos y sistemas automatizables</li><li>Gestión de proyectos</li></ul>
+<p class="links"><a href="https://www.linkedin.com/in/orlandopenaalvis">LinkedIn: Orlando Peña Alvis</a><br><a href="mailto:orlando@ozdtechnologies.com">orlando@ozdtechnologies.com</a></p></div></article>
+</div>
+</div></section>
+
+<section class="contact" id="contacto"><div class="wrap">
+<p class="kick">Contacto</p><h2>Hablemos</h2>
+<div class="cgrid">
+<div><h3>WhatsApp</h3><p><a id="waFoot" href="#">+57 310 822 6054</a></p><p>Celular corporativo de Bisel Norte y OZD Technologies</p></div>
+<div><h3>Ventas</h3><p><a href="mailto:ventas@biselnorte.ozdtechnologies.com">ventas@biselnorte.ozdtechnologies.com</a></p></div>
+<div><h3>Instagram</h3><p><a href="https://www.instagram.com/biselnorte">@biselnorte</a></p></div>
+<div><h3>Compra a satisfacción</h3><p>5 días hábiles para cambio o devolución, sin uso, con caja y etiquetas.</p></div>
+</div>
+</div></section>
+<dialog class="cart" id="cart" aria-label="Carrito"><div class="top"><h2>Tu carrito</h2><button class="x" type="button" aria-label="Cerrar">×</button></div><div class="body" id="cartBody"></div></dialog>
+<footer><div class="wrap"><span>Bisel Norte · una marca de OZD Technologies · Cartagena, Colombia</span><span>Imágenes de referencia salvo indicación</span></div></footer>
+
+<script src="../cart.js"></script>
+<script>
+(async () => {
+// Configuración de la prueba. PAGOS = dirección de la función de Cloudflare.
+const PAGOS = '';
+const WA='https://wa.me/573108226054';
+const wa=t=>WA+'?text='+encodeURIComponent(t);
+const fmt=BNCart.fmt;
+const cat=await (await fetch('../catalog.json',{cache:'no-store'})).json();
+BNCart.init(cat,{pagos:PAGOS,img:'../img/'});
+const st={d:['Disponible',''],p:['Preventa','pre'],b:['Bajo pedido','ped']};
+const gama=p=>p<=200000?'e':p<=800000?'m':'a';
+const G=[['t','Todas'],['e','De entrada'],['m','Media'],['a','Media/alta']];
+const NOTE='Piezas de alta demanda: comunícate con la tienda para consultar disponibilidad.';
+const TOPE='Supera el máximo por pago en línea: sepáralo con abono por WhatsApp.';
+const buy=id=>{const s=BNCart.status(id);return s==='ok'?`<button class="add" type="button" data-add="${id}">Agregar al carrito</button>`:s==='tope'?`<span class="offline">${TOPE}</span>`:''};
+document.getElementById('combos').innerHTML=cat.combos.map(c=>`<article class="combo"><img src="../img/${c.id}.jpg" alt="${c.nombre}" loading="lazy"><div class="in"><h3>${c.nombre}</h3><span class="was">${fmt(c.antes)}</span><span class="now">${fmt(c.precio)}</span><p>${c.desc}</p><a class="btn" href="${wa('Hola, me interesa el combo '+c.nombre)}">Lo quiero</a>${BNCart.status(c.id)==='ok'?`<button class="add" type="button" data-add="${c.id}">Agregar al carrito</button>`:BNCart.status(c.id)==='tope'?`<p class="offline" style="color:#cfd5e2">${TOPE}</p>`:''}</div></article>`).join('');
+const items=cat.items;
+const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');
+const draw=g=>{
+ tabs.innerHTML=G.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${k===g}">${l}<small>${k==='t'?items.length:items.filter(x=>gama(x.precio)===k).length}</small></button>`).join('');
+ grid.innerHTML=items.filter(x=>g==='t'||gama(x.precio)===g).sort((a,b)=>b.precio-a.precio).map(x=>`<article class="card"><div class="im"><img src="../img/${x.id}.jpg" alt="${x.nombre}" loading="lazy"><span class="tag ${st[x.estado][1]}">${st[x.estado][0]}</span></div><div class="in"><span class="line">${x.linea}</span><h3>${x.nombre}</h3><span class="spec">${x.spec}</span>${x.nota?`<span class="note">${x.nota}</span>`:''}${x.estado==='b'?`<span class="note">${NOTE}</span>`:''}<span class="pr">${fmt(x.precio)}</span>${buy(x.id)}<a class="wa" href="${wa('Hola, me interesa '+x.nombre)}">Consultar por WhatsApp →</a></div></article>`).join('');
+ BNCart.paint();
+};
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.g)draw(b.dataset.g)});
+draw('t');
+for(const id of['waTop','waHero','waFoot'])document.getElementById(id).href=wa('Hola, vengo de la página de Bisel Norte');
+document.getElementById('waAsk').href=wa('Hola, estoy buscando un reloj que no vi en la página: ');
+})();
+</script>
+</body>
+</html>

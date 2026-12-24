@@ -1,0 +1,34 @@
+/* Carrito de Bisel Norte */
+.cartbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--oro);background:transparent;color:var(--esc);font:500 14px Inter,sans-serif;border-radius:2px;cursor:pointer}
+.cartbtn b{background:var(--oro);color:var(--noche);border-radius:10px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;text-align:center}
+.add{font:500 14px Inter,sans-serif;min-height:44px;border:1px solid var(--noche);background:var(--noche);color:var(--esc);border-radius:2px;cursor:pointer;margin-top:10px}
+.add[aria-pressed=true]{background:transparent;color:var(--noche)}
+.combo .add{border-color:var(--oro);background:transparent;color:var(--esc);padding:0 18px;margin:0 0 0 8px}
+.combo .add[aria-pressed=true]{background:var(--oro);color:var(--noche)}
+.card .wa{margin-top:4px}
+.offline{font-size:12.5px;color:var(--mute);margin-top:8px}
+dialog.cart{border:0;padding:0;width:min(520px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 0 0 auto;background:var(--esc);color:var(--ink)}
+dialog.cart::backdrop{background:rgba(20,33,61,.55)}
+.cart .top{display:flex;justify-content:space-between;align-items:center;background:var(--noche);color:var(--esc);padding:16px 20px;position:sticky;top:0}
+.cart .top h2{font-size:28px;margin:0}
+.cart .x{background:none;border:0;color:var(--esc);font-size:28px;min-width:44px;min-height:44px;cursor:pointer}
+.cart .body{padding:20px;display:flex;flex-direction:column;gap:16px}
+.cart ul{list-style:none;margin:0;padding:0}
+.cart li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cart li img{width:56px;height:56px;object-fit:contain;background:#F4F0E8}
+.cart li b{display:block;font-weight:500;font-size:15px}
+.cart li span{font-size:14px;color:var(--mute)}
+.cart li button{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;min-height:44px;cursor:pointer}
+.sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.sum .tot{font-family:"Cormorant Garamond",serif;font-size:26px;font-weight:600}
+.msg{font-size:14px;background:#f6efe2;color:#7a5f33;padding:10px 12px}
+.msg.err{background:#fbe9e7;color:#8a2a1f}
+.cart form{display:grid;gap:10px}
+.cart label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.cart input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);background:#fff;min-height:44px;color:var(--ink)}
+.cart .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.cart .chk input{min-height:auto;margin-top:3px}
+.cart .pay{width:100%;justify-content:center;font-size:16px;cursor:pointer}
+.cart .pay[disabled]{opacity:.5;cursor:not-allowed}
+.cart .safe{font-size:12.5px;color:var(--mute);text-align:center}
+.testbar{background:#8a2a1f;color:#fff;text-align:center;font-size:13px;padding:6px 12px}

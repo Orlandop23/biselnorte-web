@@ -1,0 +1,131 @@
+// Función de pago de Bisel Norte.
+// 1) POST /checkout: recibe los códigos del carrito y los datos del cliente,
+//    calcula el total con la lista de precios publicada (catalog.json),
+//    firma el cobro con el secreto de integridad de Wompi y devuelve la URL
+//    del checkout de Wompi. El navegador nunca decide el precio.
+// 2) GET /estado?id=...: consulta en Wompi el estado de una transacción.
+//
+// Variables: WOMPI_PUBLIC_KEY, CATALOG_URL, SITE_ORIGIN, REDIRECT_URL.
+// Secreto (solo en el panel de Cloudflare): WOMPI_INTEGRITY.
+
+const CHECKOUT = 'https://checkout.wompi.co/p/';
+
+const cors = (env, req) => {
+  const o = req.headers.get('Origin') || '';
+  const ok = o === env.SITE_ORIGIN || /^http:\/\/localhost(:\d+)?$/.test(o);
+  return {
+    'Access-Control-Allow-Origin': ok ? o : env.SITE_ORIGIN,
+    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin',
+  };
+};
+const json = (data, status, h) =>
+  new Response(JSON.stringify(data), { status, headers: { ...h, 'Content-Type': 'application/json; charset=utf-8' } });
+
+const sha256 = async s => {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+};
+
+const api = key => (key || '').startsWith('pub_prod_')
+  ? 'https://production.wompi.co/v1' : 'https://sandbox.wompi.co/v1';
+
+// Reglas de venta en línea (las mismas que usa la página):
+// solo piezas «Disponible», combos con todas sus piezas disponibles,
+// y un total que no pase el tope por pago.
+export function priceCart(cat, ids) {
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > 20) throw new Error('Carrito vacío o inválido');
+  const uniq = [...new Set(ids)];
+  if (uniq.length !== ids.length) throw new Error('Cada pieza va una sola vez');
+  const items = Object.fromEntries(cat.items.map(i => [i.id, i]));
+  const combos = Object.fromEntries(cat.combos.map(c => [c.id, c]));
+  let total = 0; const lines = []; const usados = new Set();
+  const usar = (ids, nombre) => {
+    for (const x of ids) { if (usados.has(x)) throw new Error(`${nombre} repite un reloj que ya está en el carrito`); usados.add(x); }
+  };
+  for (const id of uniq) {
+    if (items[id]) {
+      const it = items[id];
+      if (it.estado !== 'd') throw new Error(`${it.nombre} no está disponible para pago en línea`);
+      usar([id], it.nombre);
+      total += it.precio; lines.push({ id, nombre: it.nombre, precio: it.precio });
+    } else if (combos[id]) {
+      const c = combos[id];
+      if (!c.componentes.every(x => items[x] && items[x].estado === 'd')) throw new Error(`${c.nombre} no está disponible para pago en línea`);
+      usar(c.componentes, c.nombre);
+      total += c.precio; lines.push({ id, nombre: c.nombre, precio: c.precio });
+    } else throw new Error('Código desconocido: ' + id);
+  }
+  let envio = 0;
+  if (cat.envio && Number.isInteger(cat.envio.precio)) envio = cat.envio.precio;
+  total += envio;
+  if (cat.tope_por_pago && total > cat.tope_por_pago) throw new Error('El total pasa el tope por pago');
+  return { lines, envio, total };
+}
+
+const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+
+async function checkout(req, env, h) {
+  if (!env.WOMPI_PUBLIC_KEY || !env.WOMPI_INTEGRITY) return json({ error: 'Pago no configurado todavía' }, 503, h);
+  let body; try { body = await req.json(); } catch { return json({ error: 'Solicitud inválida' }, 400, h); }
+  const r = await fetch(env.CATALOG_URL, { cf: { cacheTtl: 60 } });
+  if (!r.ok) return json({ error: 'No pude leer la lista de precios' }, 502, h);
+  const cat = await r.json();
+  let priced; try { priced = priceCart(cat, body.items); } catch (e) { return json({ error: e.message }, 400, h); }
+
+  const c = body.cliente || {};
+  const cliente = {
+    nombre: clean(c.nombre, 80), email: clean(c.email, 120), celular: clean(c.celular, 15).replace(/\D/g, ''),
+    direccion: clean(c.direccion, 120), ciudad: clean(c.ciudad, 60), departamento: clean(c.departamento, 60),
+  };
+  if (!cliente.nombre || !/^\S+@\S+\.\S+$/.test(cliente.email) || cliente.celular.length < 10 || !cliente.direccion || !cliente.ciudad)
+    return json({ error: 'Faltan datos del cliente' }, 400, h);
+
+  // La referencia lleva la fecha, un sufijo aleatorio y los códigos comprados,
+  // para saber qué se pagó al verla en el panel de Wompi.
+  const d = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
+  const rnd = [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 6);
+  const reference = `BN-${d}-${rnd}-${priced.lines.map(l => l.id).join('_')}`;
+  const amount = priced.total * 100;
+  const currency = 'COP';
+  const signature = await sha256(`${reference}${amount}${currency}${env.WOMPI_INTEGRITY}`);
+
+  const p = new URLSearchParams({
+    'public-key': env.WOMPI_PUBLIC_KEY,
+    currency, 'amount-in-cents': String(amount), reference,
+    'signature:integrity': signature,
+    'redirect-url': env.REDIRECT_URL,
+    'customer-data:email': cliente.email,
+    'customer-data:full-name': cliente.nombre,
+    'customer-data:phone-number': cliente.celular,
+    'customer-data:phone-number-prefix': '+57',
+    'shipping-address:address-line-1': cliente.direccion,
+    'shipping-address:city': cliente.ciudad,
+    'shipping-address:region': cliente.departamento || cliente.ciudad,
+    'shipping-address:country': 'CO',
+    'shipping-address:phone-number': cliente.celular,
+    'shipping-address:name': cliente.nombre,
+  });
+  return json({ url: CHECKOUT + '?' + p.toString(), reference, total: priced.total, lines: priced.lines, envio: priced.envio }, 200, h);
+}
+
+async function estado(url, env, h) {
+  const id = url.searchParams.get('id') || '';
+  if (!/^[\w-]{5,64}$/.test(id)) return json({ error: 'Id inválido' }, 400, h);
+  const r = await fetch(`${api(env.WOMPI_PUBLIC_KEY)}/transactions/${id}`);
+  if (!r.ok) return json({ error: 'Transacción no encontrada' }, 404, h);
+  const t = (await r.json()).data || {};
+  return json({ status: t.status, reference: t.reference, total: (t.amount_in_cents || 0) / 100, metodo: t.payment_method_type }, 200, h);
+}
+
+export default {
+  async fetch(req, env) {
+    const h = cors(env, req);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    const url = new URL(req.url);
+    if (req.method === 'POST' && url.pathname === '/checkout') return checkout(req, env, h);
+    if (req.method === 'GET' && url.pathname === '/estado') return estado(url, env, h);
+    return json({ ok: true, servicio: 'Bisel Norte · pagos' }, url.pathname === '/' ? 200 : 404, h);
+  },
+};

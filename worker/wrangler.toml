@@ -1,0 +1,14 @@
+# Función de pago de Bisel Norte (Cloudflare Workers, plan gratis).
+# No guarda ninguna clave secreta: el secreto de integridad de Wompi se pega
+# en el panel de Cloudflare como "Secret" con el nombre WOMPI_INTEGRITY.
+name = "biselnorte-pagos"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Llave pública de Wompi (empieza por pub_test_ en pruebas, pub_prod_ en producción).
+# Es pública por diseño; se puede dejar aquí o en el panel de Cloudflare.
+WOMPI_PUBLIC_KEY = ""
+CATALOG_URL = "https://biselnorte.ozdtechnologies.com/catalog.json"
+SITE_ORIGIN = "https://biselnorte.ozdtechnologies.com"
+REDIRECT_URL = "https://biselnorte.ozdtechnologies.com/prueba/gracias.html"

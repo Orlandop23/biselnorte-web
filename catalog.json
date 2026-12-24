@@ -1,0 +1,278 @@
+{
+ "nota": "Fuente: hoja de carga v5 (22-dic), precios del 21-dic. Única lista de precios: la página y la función de pago la leen.",
+ "tope_por_pago": 2500000,
+ "envio": null,
+ "combos": [
+  {
+   "id": "p01",
+   "nombre": "Trío Pro Diver",
+   "precio": 2999900,
+   "antes": 3899700,
+   "desc": "Tres Invicta automáticos de 40 mm: esfera negra, azul y champaña.",
+   "componentes": [
+    "p09",
+    "p10",
+    "p11"
+   ]
+  },
+  {
+   "id": "p02",
+   "nombre": "Él, ella y tú",
+   "precio": 1799900,
+   "antes": 1998800,
+   "desc": "Invicta Pro Diver 8928OB, Ascua y Magma.",
+   "componentes": [
+    "p10",
+    "p22",
+    "p17"
+   ]
+  },
+  {
+   "id": "p03",
+   "nombre": "Trío Verde Océano",
+   "precio": 2499900,
+   "antes": 3289700,
+   "desc": "Invicta 47395, Grand Diver 48887 y 44715.",
+   "componentes": [
+    "p11",
+    "p08",
+    "p18"
+   ]
+  },
+  {
+   "id": "p04",
+   "nombre": "Trío Automático",
+   "precio": 949900,
+   "antes": 1927900,
+   "desc": "Glaciar, Aurora y Escarcha, con la máquina a la vista. Hasta el 6 de enero.",
+   "componentes": [
+    "p14",
+    "p15",
+    "p16"
+   ]
+  },
+  {
+   "id": "p31",
+   "nombre": "Guardia Persa",
+   "precio": 799900,
+   "antes": 949800,
+   "desc": "Escarcha (automático) e Inmortal (cuarzo, pieza única).",
+   "componentes": [
+    "p16",
+    "p30"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "p05",
+   "nombre": "MoonSwatch Mission to Earthphase Moonshine Gold · Snoopy",
+   "linea": "Omega × Swatch",
+   "spec": "Bioceramic, 42 mm · Cuarzo con cronógrafo",
+   "precio": 4899000,
+   "estado": "d"
+  },
+  {
+   "id": "p06",
+   "nombre": "Royal Pop Ocho Negro",
+   "linea": "Audemars Piguet × Swatch",
+   "spec": "Bioceramic blanco, con brazalete blanco · Sistem51, cuerda manual",
+   "precio": 3999900,
+   "estado": "b"
+  },
+  {
+   "id": "p07",
+   "nombre": "Bulova Latin GRAMMY 97A186",
+   "linea": "Bulova",
+   "spec": "Oro rosa, corazón abierto · Automático",
+   "precio": 2599900,
+   "estado": "b"
+  },
+  {
+   "id": "p08",
+   "nombre": "Invicta Grand Diver 48887",
+   "linea": "Invicta",
+   "spec": "47 mm, pulsera de malla · Automático Miyota 8215",
+   "precio": 1489900,
+   "estado": "d"
+  },
+  {
+   "id": "p09",
+   "nombre": "Invicta Pro Diver 8927OB",
+   "linea": "Invicta",
+   "spec": "Esfera negra, 40 mm · Automático Seiko NH35A",
+   "precio": 1299900,
+   "estado": "d"
+  },
+  {
+   "id": "p10",
+   "nombre": "Invicta Pro Diver 8928OB",
+   "linea": "Invicta",
+   "spec": "Esfera azul, 40 mm · Automático Seiko NH35A",
+   "precio": 1299900,
+   "estado": "d"
+  },
+  {
+   "id": "p11",
+   "nombre": "Invicta Pro Diver 47395",
+   "linea": "Invicta",
+   "spec": "Esfera champaña, bisel verde, 40 mm · Automático",
+   "precio": 1299900,
+   "estado": "d"
+  },
+  {
+   "id": "p12",
+   "nombre": "Invicta S1 Rally 69845",
+   "linea": "Invicta",
+   "spec": "Esfera esqueleto, 50 mm · Llega del 16 al 31 de diciembre",
+   "precio": 1299900,
+   "estado": "p"
+  },
+  {
+   "id": "p13",
+   "nombre": "Fiordo",
+   "linea": "Línea Nórdica",
+   "spec": "Esfera esqueleto, dos versiones · Cuarzo",
+   "precio": 299900,
+   "estado": "d"
+  },
+  {
+   "id": "p14",
+   "nombre": "Glaciar",
+   "linea": "Línea Nórdica",
+   "spec": "Azul hielo, corazón abierto · Automático",
+   "precio": 689000,
+   "estado": "d"
+  },
+  {
+   "id": "p15",
+   "nombre": "Aurora",
+   "linea": "Línea Nórdica",
+   "spec": "Esfera plateada, cuero marrón · Automático",
+   "precio": 689000,
+   "estado": "d"
+  },
+  {
+   "id": "p16",
+   "nombre": "Escarcha",
+   "linea": "Línea Persa",
+   "spec": "Esfera texturizada, calendario · Automático",
+   "precio": 549900,
+   "estado": "d"
+  },
+  {
+   "id": "p17",
+   "nombre": "Magma",
+   "linea": "Línea Nórdica",
+   "spec": "Caja tonneau negra, correa roja · Cuarzo",
+   "precio": 499900,
+   "estado": "d"
+  },
+  {
+   "id": "p18",
+   "nombre": "Invicta Pro Diver 44715",
+   "linea": "Invicta",
+   "spec": "Esfera azul claro, 43 mm · Cuarzo",
+   "precio": 499900,
+   "estado": "d"
+  },
+  {
+   "id": "p19",
+   "nombre": "Volcán",
+   "linea": "Línea Nórdica",
+   "spec": "Caja octogonal roja, 40 mm · Cuarzo · Llega en enero",
+   "precio": 119000,
+   "estado": "p"
+  },
+  {
+   "id": "p20",
+   "nombre": "Témpano",
+   "linea": "Línea Nórdica",
+   "spec": "Caja transparente, esqueleto · Cuarzo",
+   "precio": 399900,
+   "estado": "d"
+  },
+  {
+   "id": "p21",
+   "nombre": "Tundra",
+   "linea": "Línea Nórdica",
+   "spec": "Esfera café, números romanos · Cuarzo",
+   "precio": 149000,
+   "estado": "d"
+  },
+  {
+   "id": "p22",
+   "nombre": "Ascua",
+   "linea": "Línea Nórdica · Dama",
+   "spec": "Oro rosa con piedras · Cuarzo",
+   "precio": 199000,
+   "estado": "d"
+  },
+  {
+   "id": "p23",
+   "nombre": "Basalto",
+   "linea": "Línea Nórdica",
+   "spec": "Negro mate, calendario · Cuarzo",
+   "precio": 99000,
+   "estado": "d"
+  },
+  {
+   "id": "p24",
+   "nombre": "Brasa",
+   "linea": "Línea Nórdica",
+   "spec": "Oro rosa, esfera negra · Cuarzo",
+   "precio": 149900,
+   "estado": "d"
+  },
+  {
+   "id": "p25",
+   "nombre": "Noche Polar",
+   "linea": "Línea Nórdica",
+   "spec": "Esfera negra, correa marrón · Cuarzo · Llega en enero",
+   "precio": 199900,
+   "estado": "p"
+  },
+  {
+   "id": "p26",
+   "nombre": "Set Cuatro Elementos",
+   "linea": "Línea Nórdica",
+   "spec": "4 relojes de cuarzo con correa de cuero",
+   "precio": 149900,
+   "estado": "d",
+   "nota": "Promo de fiestas: los 4 por $149.900. Por separado, $49.900 cada uno."
+  },
+  {
+   "id": "p27",
+   "nombre": "Taiga",
+   "linea": "Línea Nórdica",
+   "spec": "Octogonal negro, esfera verde · Cuarzo",
+   "precio": 149000,
+   "estado": "d"
+  },
+  {
+   "id": "p28",
+   "nombre": "Musgo",
+   "linea": "Línea Nórdica",
+   "spec": "Verde oliva, pulsera integrada · Cuarzo",
+   "precio": 99000,
+   "estado": "d"
+  },
+  {
+   "id": "p29",
+   "nombre": "Ámbar",
+   "linea": "Línea Nórdica",
+   "spec": "Caja y esfera doradas · Cuarzo",
+   "precio": 49900,
+   "estado": "d"
+  },
+  {
+   "id": "p30",
+   "nombre": "Inmortal",
+   "linea": "Línea Persa",
+   "spec": "40 mm · Cuarzo: la esfera dice «Automatic», pero su máquina es de cuarzo",
+   "precio": 399900,
+   "estado": "d",
+   "nota": "Pieza única."
+  }
+ ]
+}
