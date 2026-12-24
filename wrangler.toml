@@ -12,3 +12,8 @@ WOMPI_PUBLIC_KEY = "pub_prod_iKvReTWwxNncaFTvy9A0PL26tkSBkAji"
 CATALOG_URL = "https://biselnorte.ozdtechnologies.com/catalog.json"
 SITE_ORIGIN = "https://biselnorte.ozdtechnologies.com"
 REDIRECT_URL = "https://biselnorte.ozdtechnologies.com/gracias.html"
+
+# Almacén de piezas agotadas (Cloudflare KV, plan gratis). El ID no es secreto.
+[[kv_namespaces]]
+binding = "AGOTADOS"
+id = "3feba61c80474afb94ed8cec0c526fc2"
