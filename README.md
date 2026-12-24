@@ -8,5 +8,5 @@ Sitio: https://biselnorte.ozdtechnologies.com
 - `catalog.json`: única lista de precios y estados. La página y la función de pago la leen.
 - `cart.js` y `cart.css`: carrito en el navegador.
 - `prueba/`: página de prueba con carrito (no enlazada, `noindex`) y página de resultado del pago.
-- `worker/`: función de Cloudflare Workers que calcula el total y firma el cobro de Wompi.
+- `wrangler.toml` (raíz) y `worker/`: función de Cloudflare Workers que calcula el total y firma el cobro de Wompi.
   El secreto de integridad se guarda solo en Cloudflare (`WOMPI_INTEGRITY`), nunca en este repositorio.

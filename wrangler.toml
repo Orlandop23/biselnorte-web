@@ -2,7 +2,7 @@
 # No guarda ninguna clave secreta: el secreto de integridad de Wompi se pega
 # en el panel de Cloudflare como "Secret" con el nombre WOMPI_INTEGRITY.
 name = "biselnorte-pagos"
-main = "src/index.js"
+main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
