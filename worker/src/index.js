@@ -129,6 +129,11 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'POST' && url.pathname === '/checkout') return checkout(req, env, h);
     if (req.method === 'GET' && url.pathname === '/estado') return estado(url, env, h);
-    return json({ ok: true, servicio: 'Bisel Norte · pagos' }, url.pathname === '/' ? 200 : 404, h);
+    // Diagnóstico sin revelar claves: solo dice qué está configurado.
+    const pk = env.WOMPI_PUBLIC_KEY || '', sec = env.WOMPI_INTEGRITY || '';
+    return json({ ok: true, servicio: 'Bisel Norte · pagos', version: 2,
+      llave_publica: pk ? (pk.startsWith('pub_test_') ? 'pruebas' : pk.startsWith('pub_prod_') ? 'produccion' : 'desconocida') : 'falta',
+      secreto_integridad: sec ? (/test/i.test(sec.slice(0, 12)) ? 'pruebas' : /prod/i.test(sec.slice(0, 12)) ? 'produccion' : 'presente') : 'falta' },
+      url.pathname === '/' ? 200 : 404, h);
   },
 };
