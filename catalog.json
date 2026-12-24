@@ -74,7 +74,8 @@
    "linea": "Omega × Swatch",
    "spec": "Bioceramic, 42 mm · Cuarzo con cronógrafo",
    "precio": 4899000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p06",
@@ -130,7 +131,8 @@
    "linea": "Invicta",
    "spec": "Esfera esqueleto, 50 mm · Llega del 16 al 31 de diciembre",
    "precio": 1299900,
-   "estado": "p"
+   "estado": "p",
+   "nota": "Pieza única."
   },
   {
    "id": "p13",
@@ -138,7 +140,8 @@
    "linea": "Línea Nórdica",
    "spec": "Esfera esqueleto, dos versiones · Cuarzo",
    "precio": 299900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única de cada versión."
   },
   {
    "id": "p14",
@@ -146,7 +149,8 @@
    "linea": "Línea Nórdica",
    "spec": "Azul hielo, corazón abierto · Automático",
    "precio": 689000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p15",
@@ -154,7 +158,8 @@
    "linea": "Línea Nórdica",
    "spec": "Esfera plateada, cuero marrón · Automático",
    "precio": 689000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p16",
@@ -162,7 +167,8 @@
    "linea": "Línea Persa",
    "spec": "Esfera texturizada, calendario · Automático",
    "precio": 549900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p17",
@@ -170,7 +176,8 @@
    "linea": "Línea Nórdica",
    "spec": "Caja tonneau negra, correa roja · Cuarzo",
    "precio": 499900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p18",
@@ -186,7 +193,8 @@
    "linea": "Línea Nórdica",
    "spec": "Caja octogonal roja, 40 mm · Cuarzo · Llega en enero",
    "precio": 119000,
-   "estado": "p"
+   "estado": "p",
+   "nota": "Pieza única."
   },
   {
    "id": "p20",
@@ -194,7 +202,8 @@
    "linea": "Línea Nórdica",
    "spec": "Caja transparente, esqueleto · Cuarzo",
    "precio": 399900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p21",
@@ -202,7 +211,8 @@
    "linea": "Línea Nórdica",
    "spec": "Esfera café, números romanos · Cuarzo",
    "precio": 149000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p22",
@@ -210,7 +220,8 @@
    "linea": "Línea Nórdica · Dama",
    "spec": "Oro rosa con piedras · Cuarzo",
    "precio": 199000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p23",
@@ -218,7 +229,8 @@
    "linea": "Línea Nórdica",
    "spec": "Negro mate, calendario · Cuarzo",
    "precio": 99000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p24",
@@ -226,7 +238,8 @@
    "linea": "Línea Nórdica",
    "spec": "Oro rosa, esfera negra · Cuarzo",
    "precio": 149900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p25",
@@ -234,7 +247,8 @@
    "linea": "Línea Nórdica",
    "spec": "Esfera negra, correa marrón · Cuarzo · Llega en enero",
    "precio": 199900,
-   "estado": "p"
+   "estado": "p",
+   "nota": "Pieza única."
   },
   {
    "id": "p26",
@@ -243,7 +257,7 @@
    "spec": "4 relojes de cuarzo con correa de cuero",
    "precio": 149900,
    "estado": "d",
-   "nota": "Promo de fiestas: los 4 por $149.900. Por separado, $49.900 cada uno."
+   "nota": "Set único. Promo de fiestas: los 4 por $149.900. Por separado, $49.900 cada uno."
   },
   {
    "id": "p27",
@@ -251,7 +265,8 @@
    "linea": "Línea Nórdica",
    "spec": "Octogonal negro, esfera verde · Cuarzo",
    "precio": 149000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p28",
@@ -259,7 +274,8 @@
    "linea": "Línea Nórdica",
    "spec": "Verde oliva, pulsera integrada · Cuarzo",
    "precio": 99000,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p29",
@@ -267,7 +283,8 @@
    "linea": "Línea Nórdica",
    "spec": "Caja y esfera doradas · Cuarzo",
    "precio": 49900,
-   "estado": "d"
+   "estado": "d",
+   "nota": "Pieza única."
   },
   {
    "id": "p30",
