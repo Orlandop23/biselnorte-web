@@ -13,7 +13,7 @@
 //
 // Variables: WOMPI_PUBLIC_KEY, CATALOG_URL, SITE_ORIGIN, REDIRECT_URL.
 // Secretos (solo en el panel de Cloudflare): WOMPI_INTEGRITY, WOMPI_EVENTS.
-// Almacén KV: AGOTADOS (una sola clave «agotados» con {código: fecha de venta}).
+// Almacén KV: AGOTADOS (espacio biselnorte-agotados; una sola clave «agotados» con {código: fecha de venta}).
 
 const CHECKOUT = 'https://checkout.wompi.co/p/';
 
