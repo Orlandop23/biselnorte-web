@@ -7,7 +7,8 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # Llave pública de Wompi (pub_test_ en pruebas, pub_prod_ en producción).
-# Es pública por diseño. Se agrega aquí como WOMPI_PUBLIC_KEY = "..." cuando Orlando la comparta.
+# Es pública por diseño. Al pasar a producción se cambia por la pub_prod_ y el secreto por el de producción.
+WOMPI_PUBLIC_KEY = "pub_test_2mKc4PSg1jCa9iz77vn0P8iE7A1SsqM6"
 CATALOG_URL = "https://biselnorte.ozdtechnologies.com/catalog.json"
 SITE_ORIGIN = "https://biselnorte.ozdtechnologies.com"
 REDIRECT_URL = "https://biselnorte.ozdtechnologies.com/prueba/gracias.html"
