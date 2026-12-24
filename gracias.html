@@ -13,7 +13,7 @@ ul{padding-left:18px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;background:var(--oro);color:var(--noche);text-decoration:none;font-weight:500;border:0;font-size:15px;cursor:pointer;margin:6px 8px 6px 0}
 .btn.ghost{background:transparent;border:1px solid var(--noche)}
 </style></head>
-<body><header><a href="./">BISEL NORTE</a></header>
+<body><header><a href="/">BISEL NORTE</a></header>
 <main id="m"><h1>Consultando tu pago…</h1></main>
 <script>
 (async () => {
@@ -32,11 +32,11 @@ try {
   const ref = esc(t.reference);
   if (t.status === 'APPROVED') {
     localStorage.removeItem('bn_cart');
-    m.innerHTML = '<h1>¡Pago aprobado!</h1><p>Gracias por tu compra. Recibimos ' + fmt(t.total) + '.</p>' + lista + '<p class="mute">Referencia: ' + ref + '</p><p>Escríbenos para coordinar la entrega.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, pagué el pedido ' + t.reference + ' en la página de Bisel Norte. Quiero coordinar la entrega.') + '">Coordinar entrega por WhatsApp</a><a class="btn ghost" href="./">Volver a la tienda</a>';
+    m.innerHTML = '<h1>¡Pago aprobado!</h1><p>Gracias por tu compra. Recibimos ' + fmt(t.total) + '.</p>' + lista + '<p class="mute">Referencia: ' + ref + '</p><p>Escríbenos para coordinar la entrega.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, pagué el pedido ' + t.reference + ' en la página de Bisel Norte. Quiero coordinar la entrega.') + '">Coordinar entrega por WhatsApp</a><a class="btn ghost" href="/">Volver a la tienda</a>';
   } else if (t.status === 'PENDING') {
     m.innerHTML = '<h1>Tu pago está en proceso</h1><p>Wompi aún no confirma el pago. Vuelve a consultar en un minuto.</p><p class="mute">Referencia: ' + ref + '</p><button class="btn" onclick="location.reload()">Consultar de nuevo</button>';
   } else {
-    m.innerHTML = '<h1>El pago no se completó</h1><p>No se hizo ningún cobro. Tu carrito sigue guardado para que lo intentes otra vez.</p><p class="mute">Referencia: ' + ref + '</p><a class="btn" href="./">Volver al carrito</a><a class="btn ghost" href="' + WA + encodeURIComponent('Hola, tuve un problema pagando en la página de Bisel Norte (referencia ' + t.reference + ').') + '">Pedir ayuda por WhatsApp</a>';
+    m.innerHTML = '<h1>El pago no se completó</h1><p>No se hizo ningún cobro. Tu carrito sigue guardado para que lo intentes otra vez.</p><p class="mute">Referencia: ' + ref + '</p><a class="btn" href="/">Volver al carrito</a><a class="btn ghost" href="' + WA + encodeURIComponent('Hola, tuve un problema pagando en la página de Bisel Norte (referencia ' + t.reference + ').') + '">Pedir ayuda por WhatsApp</a>';
   }
 } catch (e) {
   m.innerHTML = '<h1>No pudimos consultar el pago</h1><p>Si pagaste, escríbenos por WhatsApp con tu comprobante.</p><a class="btn" href="' + WA + encodeURIComponent('Hola, hice un pago en la página de Bisel Norte') + '">Escribir por WhatsApp</a>';

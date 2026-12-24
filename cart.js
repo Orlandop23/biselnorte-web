@@ -64,7 +64,7 @@ ${cat.envio && cat.envio.texto ? `<p class="safe">${cat.envio.texto}</p>` : ''}
 <label>Dirección de entrega<input name="direccion" autocomplete="street-address" required maxlength="120"></label>
 ${cat.envio && cat.envio.ciudad ? `<label>Ciudad<input name="ciudad" value="${cat.envio.ciudad}" readonly></label>` : `<label>Ciudad<input name="ciudad" autocomplete="address-level2" required maxlength="60"></label>
 <label>Departamento<input name="departamento" autocomplete="address-level1" maxlength="60"></label>`}
-<label class="chk"><input type="checkbox" name="ok" required><span>Acepto los términos de compra y el tratamiento de mis datos para entregar el pedido.${cfg.terminos ? ` <a href="${cfg.terminos}" target="_blank" rel="noopener">Leer</a>` : ''}</span></label>
+<label class="chk"><input type="checkbox" name="ok" required><span>Acepto la ${cfg.terminos ? `<a href="${cfg.terminos}" target="_blank" rel="noopener">política de tratamiento de datos</a>` : 'política de tratamiento de datos'} para procesar y entregar mi pedido.</span></label>
 <p class="msg err" id="payErr" hidden></p>
 <button class="btn pay" type="submit" ${ready ? '' : 'disabled'}>${ready ? 'Pagar ' + fmt(t.total) + ' con Wompi' : 'El pago en línea se activa pronto'}</button>
 <p class="safe">Pagas en la página segura de Wompi con tarjeta, PSE o Nequi.</p>
