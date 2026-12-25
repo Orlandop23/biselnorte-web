@@ -191,10 +191,9 @@
    "id": "p19",
    "nombre": "Volcán",
    "linea": "Línea Nórdica",
-   "spec": "Caja octogonal roja, 40 mm · Cuarzo · Llega en enero",
+   "spec": "Caja octogonal roja, 40 mm · Cuarzo",
    "precio": 119000,
-   "estado": "p",
-   "nota": "Pieza única."
+   "estado": "b"
   },
   {
    "id": "p20",
@@ -229,8 +228,7 @@
    "linea": "Línea Nórdica",
    "spec": "Negro mate, calendario · Cuarzo",
    "precio": 99000,
-   "estado": "d",
-   "nota": "Pieza única."
+   "estado": "b"
   },
   {
    "id": "p24",
@@ -274,8 +272,7 @@
    "linea": "Línea Nórdica",
    "spec": "Verde oliva, pulsera integrada · Cuarzo",
    "precio": 99000,
-   "estado": "d",
-   "nota": "Pieza única."
+   "estado": "b"
   },
   {
    "id": "p29",
@@ -283,8 +280,7 @@
    "linea": "Línea Nórdica",
    "spec": "Caja y esfera doradas · Cuarzo",
    "precio": 49900,
-   "estado": "d",
-   "nota": "Pieza única."
+   "estado": "b"
   },
   {
    "id": "p30",
