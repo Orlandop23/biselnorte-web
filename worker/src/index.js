@@ -14,6 +14,10 @@
 // Variables: WOMPI_PUBLIC_KEY, CATALOG_URL, SITE_ORIGIN, REDIRECT_URL.
 // Secretos (solo en el panel de Cloudflare): WOMPI_INTEGRITY, WOMPI_EVENTS.
 // Almacén KV: AGOTADOS (espacio biselnorte-agotados; una sola clave «agotados» con {código: fecha de venta}).
+// 5) Mercado Libre (ml.js): /ml/conectar, /ml/callback, /ml/notificaciones, /ml/estado y un cron cada 15 minutos.
+//    Al marcar piezas vendidas aquí, también se pausan en Mercado Libre.
+
+import * as ML from './ml.js';
 
 const CHECKOUT = 'https://checkout.wompi.co/p/';
 
@@ -70,6 +74,15 @@ async function marcarVendidas(env, cat, reference, cuando) {
   if (cambio) await env.AGOTADOS.put(KEY_AG, JSON.stringify(ventas));
   return piezas;
 }
+// Marca como vendidas piezas sueltas (ventas en Mercado Libre).
+async function marcarCodigos(env, piezas, cuando) {
+  const ventas = await leerVentas(env, true);
+  let cambio = false;
+  for (const id of piezas) if (!ventas[id] || Date.parse(ventas[id]) < Date.parse(cuando)) { ventas[id] = cuando; cambio = true; }
+  if (cambio) await env.AGOTADOS.put(KEY_AG, JSON.stringify(ventas));
+}
+// La pausa en Mercado Libre nunca frena ni rompe el pago.
+const pausarML = (env, ctx, piezas) => { if (ctx && piezas && piezas.length) ctx.waitUntil(ML.pausarPiezas(env, piezas).catch(() => {})); };
 const leerCatalogo = async env => {
   const r = await fetch(env.CATALOG_URL, { cf: { cacheTtl: 60 } });
   if (!r.ok) throw new Error('No pude leer la lista de precios');
@@ -157,7 +170,7 @@ async function checkout(req, env, h) {
   return json({ url: CHECKOUT + '?' + p.toString(), reference, total: priced.total, lines: priced.lines, envio: priced.envio }, 200, h);
 }
 
-async function estado(url, env, h) {
+async function estado(url, env, h, ctx) {
   const id = url.searchParams.get('id') || '';
   if (!/^[\w-]{5,64}$/.test(id)) return json({ error: 'Id inválido' }, 400, h);
   const r = await fetch(`${api(env.WOMPI_PUBLIC_KEY)}/transactions/${id}`);
@@ -165,7 +178,7 @@ async function estado(url, env, h) {
   const t = (await r.json()).data || {};
   // Respaldo del aviso de Wompi: si el pago está aprobado, se marcan las piezas.
   if (t.status === 'APPROVED' && env.AGOTADOS) {
-    try { await marcarVendidas(env, await leerCatalogo(env), t.reference, t.finalized_at || t.created_at || new Date().toISOString()); } catch {}
+    try { pausarML(env, ctx, await marcarVendidas(env, await leerCatalogo(env), t.reference, t.finalized_at || t.created_at || new Date().toISOString())); } catch {}
   }
   return json({ status: t.status, reference: t.reference, total: (t.amount_in_cents || 0) / 100, metodo: t.payment_method_type }, 200, h);
 }
@@ -180,14 +193,14 @@ export async function eventoValido(ev, secreto) {
   return (await sha256(base)) === String(sig.checksum).toLowerCase();
 }
 
-async function evento(req, env) {
+async function evento(req, env, ctx) {
   let ev; try { ev = await req.json(); } catch { return new Response('json', { status: 400 }); }
   if (!(await eventoValido(ev, env.WOMPI_EVENTS))) return new Response('firma', { status: 401 });
   const t = ev.data && ev.data.transaction;
   if (ev.event !== 'transaction.updated' || !t || t.status !== 'APPROVED') return new Response('ok');
   try {
     const cuando = ev.sent_at || new Date(Number(ev.timestamp) * 1000).toISOString();
-    await marcarVendidas(env, await leerCatalogo(env), t.reference, cuando);
+    pausarML(env, ctx, await marcarVendidas(env, await leerCatalogo(env), t.reference, cuando));
   } catch (e) { return new Response('error', { status: 500 }); } // Wompi reintenta
   return new Response('ok');
 }
@@ -199,13 +212,17 @@ async function listaAgotados(env, h) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const h = cors(env, req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     const url = new URL(req.url);
     if (req.method === 'POST' && url.pathname === '/checkout') return checkout(req, env, h);
-    if (req.method === 'GET' && url.pathname === '/estado') return estado(url, env, h);
-    if (req.method === 'POST' && url.pathname === '/wompi-evento') return evento(req, env);
+    if (req.method === 'GET' && url.pathname === '/estado') return estado(url, env, h, ctx);
+    if (req.method === 'POST' && url.pathname === '/wompi-evento') return evento(req, env, ctx);
+    if (req.method === 'GET' && url.pathname === '/ml/conectar') return ML.conectar(req, env);
+    if (req.method === 'GET' && url.pathname === '/ml/callback') return ML.callback(req, env);
+    if (req.method === 'GET' && url.pathname === '/ml/estado') return ML.estado(env);
+    if (req.method === 'POST' && url.pathname === '/ml/notificaciones') return ML.notificacion(req, env, ctx, (p, c) => marcarCodigos(env, p, c));
     if (req.method === 'GET' && url.pathname === '/agotados') return listaAgotados(env, h);
     // Diagnóstico sin revelar claves: solo dice qué está configurado.
     const pk = env.WOMPI_PUBLIC_KEY || '', sec = env.WOMPI_INTEGRITY || '';
@@ -213,7 +230,17 @@ export default {
       llave_publica: pk ? (pk.startsWith('pub_test_') ? 'pruebas' : pk.startsWith('pub_prod_') ? 'produccion' : 'desconocida') : 'falta',
       secreto_integridad: sec ? (/test/i.test(sec.slice(0, 12)) ? 'pruebas' : /prod/i.test(sec.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',
       secreto_eventos: env.WOMPI_EVENTS ? (/test/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'pruebas' : /prod/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',
-      almacen_agotados: env.AGOTADOS ? 'conectado' : 'falta' },
+      almacen_agotados: env.AGOTADOS ? 'conectado' : 'falta',
+      mercado_libre: ML.mlConfigurado(env) ? 'configurado' : 'falta' },
       url.pathname === '/' ? 200 : 404, h);
+  },
+  // Cron cada 15 minutos: sincroniza con Mercado Libre (no hace nada si no está configurado).
+  async scheduled(evt, env, ctx) {
+    ctx.waitUntil((async () => {
+      let ids = [];
+      try { const cat = await leerCatalogo(env); ids = agotados(cat, await leerVentas(env, true)); } catch {}
+      try { await ML.sincronizar(env, ids); } catch {}
+      try { await ML.guardarEnGitHub(env); } catch {}
+    })());
   },
 };

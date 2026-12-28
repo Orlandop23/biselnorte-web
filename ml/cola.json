@@ -1,0 +1,155 @@
+{
+  "nota": "Cola de publicaciones de Mercado Libre. La función publica solo las piezas con \"aprobado\": true que aún no estén publicadas, y pausa las que tengan \"pausar\": true o estén agotadas. Precios Premium aprobados por Orlando el 24-dic. Sin teléfono, WhatsApp ni enlaces en los textos.",
+  "items": [
+    {
+      "id": "p10",
+      "aprobado": false,
+      "titulo": "Reloj Invicta Pro Diver 8928OB Automático 40mm Azul",
+      "precio": 1489900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p10.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Invicta",
+        "MODEL": "8928OB"
+      },
+      "descripcion": "Reloj Invicta Pro Diver 8928OB\n- Movimiento: automático japonés Seiko NH35A (24 rubíes, cuerda manual, parada de segundero)\n- Caja: 40 mm, acero y tono oro, tapa trasera transparente\n- Esfera: azul con fecha\n- Pulsera: acero bicolor\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p09",
+      "aprobado": false,
+      "titulo": "Reloj Invicta Pro Diver 8927OB Automático 40mm Negro",
+      "precio": 1489900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p09.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Invicta",
+        "MODEL": "8927OB"
+      },
+      "descripcion": "Reloj Invicta Pro Diver 8927OB\n- Movimiento: automático japonés Seiko NH35A (24 rubíes, cuerda manual, parada de segundero)\n- Caja: 40 mm, acero bicolor, tapa trasera transparente\n- Esfera: negra con fecha\n- Pulsera: acero bicolor\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p11",
+      "aprobado": false,
+      "titulo": "Reloj Invicta Pro Diver 47395 Automático Esfera Champaña",
+      "precio": 1489900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p11.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Invicta",
+        "MODEL": "47395"
+      },
+      "descripcion": "Reloj Invicta Pro Diver 47395\n- Movimiento: automático japonés de 24 rubíes, tapa trasera transparente\n- Caja: 40 mm, oro y acero, bisel verde\n- Esfera: champaña\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p08",
+      "aprobado": false,
+      "titulo": "Reloj Invicta Grand Diver 48887 Automático 47mm Malla",
+      "precio": 1709900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p08.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Invicta",
+        "MODEL": "48887"
+      },
+      "descripcion": "Reloj Invicta Grand Diver 48887\n- Movimiento: automático Miyota 8215\n- Caja: 47 mm, acero, bisel negro y verde\n- Pulsera: malla de acero\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p18",
+      "aprobado": false,
+      "titulo": "Reloj Invicta Pro Diver 44715 Cuarzo 43mm Azul Claro",
+      "precio": 569900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p18.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Invicta",
+        "MODEL": "44715"
+      },
+      "descripcion": "Reloj Invicta Pro Diver 44715\n- Movimiento: cuarzo\n- Caja: 43 mm, acero\n- Esfera: azul claro con relieve de olas\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p14",
+      "aprobado": false,
+      "titulo": "Reloj Automático Corazón Abierto Azul Hielo Glaciar",
+      "precio": 789900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p14.jpg"
+      ],
+      "atributos": {
+        "BRAND": "ONOLA",
+        "MODEL": "Glaciar"
+      },
+      "descripcion": "Reloj automático Glaciar (marca ONOLA)\n- Movimiento: automático, corazón abierto con el volante a la vista\n- Bisel azul claro\n- Pulsera: acero\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p15",
+      "aprobado": false,
+      "titulo": "Reloj Automático Esfera Plateada Cuero Marrón Aurora",
+      "precio": 789900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p15.jpg"
+      ],
+      "atributos": {
+        "BRAND": "AOKULASIC",
+        "MODEL": "Aurora"
+      },
+      "descripcion": "Reloj automático Aurora (marca AOKULASIC)\n- Movimiento: automático, volante a la vista\n- Esfera: plateada\n- Correa: cuero marrón\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p16",
+      "aprobado": false,
+      "titulo": "Reloj Automático Esfera Texturizada Calendario Escarcha",
+      "precio": 629900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p16.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Jiamini",
+        "MODEL": "Escarcha"
+      },
+      "descripcion": "Reloj automático Escarcha (marca Jiamini)\n- Movimiento: automático\n- Caja: 42 mm\n- Esfera: plateada texturizada con calendario\n- Pulsera: acero\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p17",
+      "aprobado": false,
+      "titulo": "Reloj Curren Tonneau Negro Correa Roja Cuarzo Magma",
+      "precio": 569900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p17.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Curren",
+        "MODEL": "8438"
+      },
+      "descripcion": "Reloj Curren 8438 Magma\n- Movimiento: cuarzo\n- Caja: tonneau negra con tornillos a la vista\n- Esfera: diseño mecánico en relieve con fecha\n- Correa: silicona roja\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    },
+    {
+      "id": "p20",
+      "aprobado": false,
+      "titulo": "Reloj Caja Transparente Esqueleto Cuarzo Témpano",
+      "precio": 449900,
+      "tipo": "gold_pro",
+      "fotos": [
+        "img/p20.jpg"
+      ],
+      "atributos": {
+        "BRAND": "Tubular",
+        "MODEL": "6095"
+      },
+      "descripcion": "Reloj Tubular 6095 Témpano\n- Movimiento: cuarzo\n- Caja: tonneau transparente\n- Esfera: esqueleto con fecha\n- Correa: silicona blanca\n\nEstado: nuevo. Pieza única en nuestro inventario.\nDespacho desde Cartagena en 1 día hábil."
+    }
+  ]
+}

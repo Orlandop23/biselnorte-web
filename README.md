@@ -18,3 +18,9 @@ La página y la función de pago leen precios, estados (d = Disponible, p = Prev
 ## Piezas agotadas (desde el 24-dic-2026)
 Cuando Wompi aprueba un pago, la función de Cloudflare anota las piezas pagadas (los combos se abren en sus relojes) y la página las muestra como «Bajo pedido», con consulta por WhatsApp, hasta que se repongan. El cobro en línea de esas piezas queda bloqueado.
 Para reponer una pieza se agrega en `catalog.json`, en esa pieza, `"repuesto": "AAAA-MM-DDTHH:MM:SS-05:00"` con la fecha de la reposición (posterior a la venta).
+
+## Mercado Libre (worker/src/ml.js)
+- `ml/cola.json`: publicaciones para Mercado Libre. La función publica cada 15 minutos las que tengan `"aprobado": true` y pausa las agotadas o con `"pausar": true`.
+- Configuración (una vez): `ML_APP_ID` en `wrangler.toml` ([vars]), Secret Key como secreto `ML_SECRET` en el panel de Cloudflare, URL de retorno de la app: `https://biselnorte-pagos.orlando-bfc.workers.dev/ml/callback`, notificaciones (tema orders_v2): `https://biselnorte-pagos.orlando-bfc.workers.dev/ml/notificaciones`. Después se abre una vez `/ml/conectar`.
+- Estado: `/ml/estado` en la función. Opcional: secreto `GH_TOKEN` para copiarlo en la rama `ml-estado`.
+- Una venta por Wompi pausa la pieza en Mercado Libre; una venta en Mercado Libre la marca agotada en la página.
