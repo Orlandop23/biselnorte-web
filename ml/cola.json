@@ -1,5 +1,5 @@
 {
-  "nota": "Cola de publicaciones de Mercado Libre. La función publica solo las piezas con \"aprobado\": true que aún no estén publicadas, y pausa las que tengan \"pausar\": true o estén agotadas. Precios Premium aprobados por Orlando el 24-dic. Sin teléfono, WhatsApp ni enlaces en los textos.",
+  "nota": "Cola de publicaciones de Mercado Libre. La función publica solo las piezas con \"aprobado\": true que aún no estén publicadas, y pausa las que tengan \"pausar\": true o estén agotadas. Precios Premium aprobados por Orlando el 24-dic. Sin teléfono, WhatsApp ni enlaces en los textos. Si una pieza se publicó a mano, se pone su código de Mercado Libre en \"item_ml\" y la función la adopta (no la vuelve a publicar).",
   "items": [
     {
       "id": "p10",

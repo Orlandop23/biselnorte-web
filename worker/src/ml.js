@@ -174,7 +174,12 @@ export async function sincronizar(env, agotadosIds) {
   for (const it of cola.items || []) {
     const m = mapa[it.id];
     try {
-      if (!m && it.aprobado && !it.pausar && !agot.has(it.id)) {
+      if (!m && it.item_ml) {
+        // Publicación hecha a mano en Mercado Libre: la función la adopta para pausarla al vender.
+        mapa[it.id] = { item: it.item_ml, estado: 'active', adoptada: new Date().toISOString(), precio: it.precio };
+        cambios = true;
+        await anotar(env, { evento: { tipo: 'adoptada', pieza: it.id, detalle: it.item_ml } });
+      } else if (!m && it.aprobado && !it.pausar && !agot.has(it.id)) {
         const p = await publicar(env, it, origen);
         mapa[it.id] = { ...p, estado: 'active', publicada: new Date().toISOString(), precio: it.precio };
         cambios = true;
