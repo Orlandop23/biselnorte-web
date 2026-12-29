@@ -118,7 +118,7 @@ export function cuerpoItem(it, categoryId, origen, modeloUP) {
     pictures: fotos,
     attributes: Object.entries(it.atributos || {}).map(([id, value_name]) => ({ id, value_name: String(value_name) })),
   };
-  if (it.garantia) b.sale_terms = [{ id: 'WARRANTY_TYPE', value_name: 'Garantía del vendedor' }, { id: 'WARRANTY_TIME', value_name: it.garantia }];
+  if (it.garantia) b.sale_terms = [{ id: 'WARRANTY_TYPE', value_name: it.garantia_tipo || 'Garantía del vendedor' }, { id: 'WARRANTY_TIME', value_name: it.garantia }];
   if (modeloUP) b.family_name = it.familia || it.titulo; else b.title = it.titulo;
   return b;
 }
