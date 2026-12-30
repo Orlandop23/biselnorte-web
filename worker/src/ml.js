@@ -198,6 +198,8 @@ export async function sincronizar(env, agotadosIds) {
   const cola = await r.json();
   const mapa = (await getJ(env, K_MAPA)) || {};
   const agot = new Set(agotadosIds || []);
+  const exc = Object.fromEntries(Object.entries(cola.excepciones || {}).filter(([k, v]) => v && v.pieza));
+  await putJ(env, 'ml_excepciones', exc);
   let cambios = false;
   for (const it of cola.items || []) {
     try {
@@ -205,7 +207,10 @@ export async function sincronizar(env, agotadosIds) {
       // 1) Reconocer publicaciones: por SKU y, si la cola lo trae, por código item_ml.
       const sku = it.atributos && it.atributos.SELLER_SKU;
       const manuales = [].concat(it.item_ml || []);
-      const halladas = [...manuales, ...(sku ? await buscarPorSku(env, sku) : [])];
+      const propias = Object.entries(exc).filter(([, v]) => v.pieza === it.id).map(([k]) => k);
+      // Las excepciones (SKU equivocado) van solo a la pieza que se indica en la cola.
+      const halladas = [...manuales, ...propias, ...(sku ? await buscarPorSku(env, sku) : [])].filter(id => !exc[id] || exc[id].pieza === it.id);
+      if (m) { const fuera = itemsDe(m).filter(id => exc[id] && exc[id].pieza !== it.id); if (fuera.length) { m.items = itemsDe(m).filter(id => !fuera.includes(id)); delete m.item; cambios = true; } }
       const nuevas = halladas.filter(id => !m || !itemsDe(m).includes(id));
       if (nuevas.length) {
         if (!m) m = mapa[it.id] = { items: [], estado: 'active', precio: it.precio };
@@ -250,7 +255,10 @@ export async function notificacion(req, env, ctx, marcarAgotadas) {
       if (!o.ok || !o.data || o.data.status !== 'paid') return;
       const mapa = (await getJ(env, K_MAPA)) || {};
       const porItem = Object.fromEntries(Object.entries(mapa).flatMap(([pieza, m]) => itemsDe(m).map(id => [id, pieza])));
-      const piezas = (o.data.order_items || []).map(x => porItem[x.item && x.item.id]).filter(Boolean);
+      const exc = (await getJ(env, 'ml_excepciones')) || {};
+      const dudosas = (o.data.order_items || []).map(x => x.item && x.item.id).filter(id => exc[id] && exc[id].confirmar_venta);
+      if (dudosas.length) await anotar(env, { evento: { tipo: 'confirmar', detalle: `Venta en ${dudosas.join(', ')} (SKU equivocado): preguntar a Orlando si fue el 8927OB negro o el 8928OB azul. No se marcó ninguna pieza.` } });
+      const piezas = (o.data.order_items || []).filter(x => !(x.item && dudosas.includes(x.item.id))).map(x => porItem[x.item && x.item.id]).filter(Boolean);
       if (!piezas.length) return;
       await marcarAgotadas(piezas, o.data.date_closed || o.data.date_created || new Date().toISOString());
       const vendidas = new Set((o.data.order_items || []).map(x => x.item && x.item.id));

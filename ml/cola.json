@@ -181,5 +181,16 @@
       "garantia_tipo": "Garantía del vendedor",
       "garantia": "6 meses"
     }
-  ]
+  ],
+  "excepciones": {
+    "_nota": "Publicaciones con SKU equivocado que Mercado Libre no deja corregir (30-dic, Orlando). Muestran el Pro Diver azul 8928OB pero dicen SKU 8927OB. Se tratan como del azul (p10) para pausarlas, y si se venden, la función no marca ninguna pieza agotada: deja un aviso para confirmar con Orlando si fue el negro o el azul.",
+    "MCO4804269094": {
+      "pieza": "p10",
+      "confirmar_venta": true
+    },
+    "MCO4804295494": {
+      "pieza": "p10",
+      "confirmar_venta": true
+    }
+  }
 }
