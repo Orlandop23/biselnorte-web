@@ -12,9 +12,9 @@ WOMPI_PUBLIC_KEY = "pub_prod_iKvReTWwxNncaFTvy9A0PL26tkSBkAji"
 CATALOG_URL = "https://biselnorte.ozdtechnologies.com/catalog.json"
 SITE_ORIGIN = "https://biselnorte.ozdtechnologies.com"
 REDIRECT_URL = "https://biselnorte.ozdtechnologies.com/gracias.html"
-# Mercado Libre: App ID de la app de desarrollador (no es secreto). Se agrega aquí como
-# ML_APP_ID = "..." cuando Orlando cree la app. La Secret Key va solo en el panel de
-# Cloudflare como Secret con el nombre ML_SECRET.
+# Mercado Libre: App ID (Client ID) de la app de desarrollador «Bisel Norte», no es secreto
+# (creada el 30-dic-2026). La Secret Key va solo en el panel de Cloudflare como Secret ML_SECRET.
+ML_APP_ID = "8870555508673038"
 
 # Almacén de piezas agotadas (Cloudflare KV, plan gratis). El ID no es secreto.
 [[kv_namespaces]]
