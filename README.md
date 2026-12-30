@@ -24,3 +24,8 @@ Para reponer una pieza se agrega en `catalog.json`, en esa pieza, `"repuesto": "
 - Configuración (una vez): `ML_APP_ID` en `wrangler.toml` ([vars]), Secret Key como secreto `ML_SECRET` en el panel de Cloudflare, URL de retorno de la app: `https://biselnorte-pagos.orlando-bfc.workers.dev/ml/callback`, notificaciones (tema orders_v2): `https://biselnorte-pagos.orlando-bfc.workers.dev/ml/notificaciones`. Después se abre una vez `/ml/conectar`.
 - Estado: `/ml/estado` en la función. Opcional: secreto `GH_TOKEN` para copiarlo en la rama `ml-estado`.
 - Una venta por Wompi pausa la pieza en Mercado Libre; una venta en Mercado Libre la marca agotada en la página.
+
+## Buscadores e IA (SEO, desde el 30-dic-2026)
+- `tools/build.py` escribe en `index.html`, desde `catalog.json`, el catálogo, los combos, las preguntas frecuentes (`tools/faq.json`) y los datos estructurados (JSON-LD), y genera `sitemap.xml`. Así los buscadores y los asistentes de IA, que no ejecutan JavaScript, leen cada reloj con su precio.
+- **Después de cambiar `catalog.json` o `tools/faq.json`, correr `python3 tools/build.py`** (si existe la acción de GitHub `build-seo`, lo hace sola al subir el cambio).
+- `robots.txt`, `llms.txt` y los íconos (`img/favicon.svg`, `img/icon-*.png`).

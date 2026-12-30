@@ -1,0 +1,10 @@
+# Bisel Norte: buscadores y asistentes de IA son bienvenidos.
+User-agent: *
+Allow: /
+Disallow: /worker/
+Disallow: /ml/
+Disallow: /tools/
+Disallow: /wrangler.toml
+Disallow: /gracias.html
+
+Sitemap: https://biselnorte.ozdtechnologies.com/sitemap.xml

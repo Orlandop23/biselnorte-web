@@ -1,0 +1,9 @@
+# Bisel Norte
+
+> Relojería en Cartagena, Colombia. Vende relojes Invicta automáticos (Pro Diver, Grand Diver), ediciones de colaboración bajo pedido (MoonSwatch Snoopy, Royal Pop, Bulova Latin GRAMMY) y sus líneas Nórdica y Persa. Precios en pesos colombianos, pago en línea con Wompi y atención por WhatsApp. Una marca de OZD Technologies.
+
+- Catálogo con precios y disponibilidad: https://biselnorte.ozdtechnologies.com/#coleccion
+- Lista de precios en datos: https://biselnorte.ozdtechnologies.com/catalog.json
+- Preguntas frecuentes (envíos, pagos, garantía, cambios): https://biselnorte.ozdtechnologies.com/#preguntas
+- Contacto: WhatsApp +57 310 822 6054 · ventas@biselnorte.ozdtechnologies.com · Instagram @biselnorte
+- Política de datos: https://biselnorte.ozdtechnologies.com/politica-de-datos.html
