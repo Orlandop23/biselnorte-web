@@ -1,5 +1,5 @@
 {
-  "nota": "Cola de publicaciones de Mercado Libre. La función publica solo las piezas con \"aprobado\": true que aún no estén publicadas, y pausa las que tengan \"pausar\": true o estén agotadas. Precios Premium aprobados por Orlando el 24-dic. Sin teléfono, WhatsApp ni enlaces en los textos. Si una pieza se publicó a mano, se pone su código de Mercado Libre en \"item_ml\" y la función la adopta (no la vuelve a publicar).",
+  "nota": "Cola de publicaciones de Mercado Libre. La función publica solo las piezas con \"aprobado\": true que aún no estén publicadas, y pausa las que tengan \"pausar\": true o estén agotadas. Precios Premium aprobados por Orlando el 24-dic. Sin teléfono, WhatsApp ni enlaces en los textos. Las publicaciones hechas a mano se reconocen solas por su SKU (atributo SELLER_SKU), incluidas las copias de catálogo que cree Mercado Libre: al agotarse la pieza se pausan todas. Por eso el SKU de cada publicación debe ser el de la pieza. \"item_ml\" (código o lista de códigos) sigue sirviendo como respaldo.",
   "items": [
     {
       "id": "p10",

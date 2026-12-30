@@ -147,20 +147,48 @@ async function pausar(env, itemId) {
   if (!r.ok) throw new Error('Pausa: ' + textoError(r.data));
 }
 
+// Lista de publicaciones de una pieza (acepta el formato viejo con un solo "item").
+const itemsDe = m => [...new Set([...(m.items || []), ...(m.item ? [m.item] : [])])];
+
+// Pausa todas las publicaciones activas de una pieza que aún no estén pausadas.
+async function pausarTodas(env, pieza, m, motivo) {
+  m.pausados = m.pausados || [];
+  let hubo = false;
+  for (const id of itemsDe(m)) {
+    if (m.pausados.includes(id)) continue;
+    try { await pausar(env, id); m.pausados.push(id); hubo = true; await anotar(env, { evento: { tipo: 'pausa', pieza, detalle: `${id}: ${motivo}` } }); }
+    catch (e) {
+      const prev = (await getJ(env, K_ESTADO)) || { eventos: [] };
+      const det = `${id}: ${e.message}`;
+      if (!prev.eventos.some(x => x.pieza === pieza && x.detalle === det)) await anotar(env, { evento: { tipo: 'error', pieza, detalle: det } });
+    }
+  }
+  if (m.estado === 'active') { m.estado = 'paused'; m.pausada = new Date().toISOString(); hubo = true; }
+  return hubo;
+}
+
 // Pausa en Mercado Libre las piezas indicadas (se llama al confirmarse un pago en la página).
 export async function pausarPiezas(env, piezas) {
   if (!mlConfigurado(env) || !piezas || !piezas.length) return;
   const mapa = (await getJ(env, K_MAPA)) || {};
+  let cambios = false;
   for (const p of piezas) {
     const m = mapa[p];
-    if (!m || m.estado !== 'active') continue;
-    try { await pausar(env, m.item); m.estado = 'paused'; m.pausada = new Date().toISOString(); await anotar(env, { evento: { tipo: 'pausa', pieza: p, detalle: 'Pausada por venta en la página' } }); }
-    catch (e) { await anotar(env, { evento: { tipo: 'error', pieza: p, detalle: e.message } }); }
+    if (!m || m.estado === 'vendida') continue;
+    if (await pausarTodas(env, p, m, 'venta en la página')) cambios = true;
   }
-  await putJ(env, K_MAPA, mapa);
+  if (cambios) await putJ(env, K_MAPA, mapa);
 }
 
-// Ciclo del cron: publica lo aprobado y pausa lo agotado o lo marcado para pausar.
+// Busca las publicaciones activas de la cuenta que llevan este SKU (propias y copias de catálogo).
+async function buscarPorSku(env, sku) {
+  const t = await token(env);
+  const r = await ml(env, 'GET', `/users/${t.user_id}/items/search?seller_sku=${encodeURIComponent(sku)}&status=active&limit=50`);
+  if (!r.ok) throw new Error('Búsqueda por SKU ' + sku + ': ' + textoError(r.data));
+  return (r.data && r.data.results) || [];
+}
+
+// Ciclo del cron: reconoce las publicaciones por SKU, publica lo aprobado y pausa lo agotado o lo marcado para pausar.
 export async function sincronizar(env, agotadosIds) {
   if (!mlConfigurado(env)) return { omitido: 'sin configurar' };
   if (!(await getJ(env, K_TOKEN))) return { omitido: 'sin conectar' };
@@ -172,22 +200,32 @@ export async function sincronizar(env, agotadosIds) {
   const agot = new Set(agotadosIds || []);
   let cambios = false;
   for (const it of cola.items || []) {
-    const m = mapa[it.id];
     try {
-      if (!m && it.item_ml) {
-        // Publicación hecha a mano en Mercado Libre: la función la adopta para pausarla al vender.
-        mapa[it.id] = { item: it.item_ml, estado: 'active', adoptada: new Date().toISOString(), precio: it.precio };
+      let m = mapa[it.id];
+      // 1) Reconocer publicaciones: por SKU y, si la cola lo trae, por código item_ml.
+      const sku = it.atributos && it.atributos.SELLER_SKU;
+      const manuales = [].concat(it.item_ml || []);
+      const halladas = [...manuales, ...(sku ? await buscarPorSku(env, sku) : [])];
+      const nuevas = halladas.filter(id => !m || !itemsDe(m).includes(id));
+      if (nuevas.length) {
+        if (!m) m = mapa[it.id] = { items: [], estado: 'active', precio: it.precio };
+        m.items = [...itemsDe(m), ...nuevas]; delete m.item;
         cambios = true;
-        await anotar(env, { evento: { tipo: 'adoptada', pieza: it.id, detalle: it.item_ml } });
-      } else if (!m && it.aprobado && !it.pausar && !agot.has(it.id)) {
+        await anotar(env, { evento: { tipo: 'adoptada', pieza: it.id, detalle: nuevas.join(', ') + (sku ? ` (SKU ${sku})` : '') } });
+      }
+      // 2) Publicar lo aprobado que no exista todavía en Mercado Libre.
+      if (!m && it.aprobado && !it.pausar && !agot.has(it.id)) {
         const p = await publicar(env, it, origen);
-        mapa[it.id] = { ...p, estado: 'active', publicada: new Date().toISOString(), precio: it.precio };
+        mapa[it.id] = { items: [p.item], link: p.link, categoria: p.categoria, estado: 'active', publicada: new Date().toISOString(), precio: it.precio };
         cambios = true;
         await anotar(env, { evento: { tipo: 'publicada', pieza: it.id, detalle: `${p.item} · $${it.precio}` } });
-      } else if (m && m.estado === 'active' && (it.pausar || agot.has(it.id))) {
-        await pausar(env, m.item);
-        m.estado = 'paused'; m.pausada = new Date().toISOString(); cambios = true;
-        await anotar(env, { evento: { tipo: 'pausa', pieza: it.id, detalle: agot.has(it.id) ? 'Pieza agotada' : 'Pausa pedida en la cola' } });
+        continue;
+      }
+      // 3) Pausar todas las publicaciones de una pieza agotada o marcada para pausar (incluye copias nuevas).
+      if (m && m.estado !== 'vendida' && (it.pausar || agot.has(it.id))) {
+        if (await pausarTodas(env, it.id, m, agot.has(it.id) ? 'pieza agotada' : 'pausa pedida en la cola')) cambios = true;
+      } else if (m && m.estado === 'vendida' && agot.has(it.id)) {
+        if (await pausarTodas(env, it.id, m, 'vendida en Mercado Libre')) cambios = true;
       }
     } catch (e) {
       // Cada error se anota una vez por cambio de texto, para no llenar la bitácora cada 15 minutos.
@@ -211,11 +249,12 @@ export async function notificacion(req, env, ctx, marcarAgotadas) {
       const o = await ml(env, 'GET', n.resource);
       if (!o.ok || !o.data || o.data.status !== 'paid') return;
       const mapa = (await getJ(env, K_MAPA)) || {};
-      const porItem = Object.fromEntries(Object.entries(mapa).map(([pieza, m]) => [m.item, pieza]));
+      const porItem = Object.fromEntries(Object.entries(mapa).flatMap(([pieza, m]) => itemsDe(m).map(id => [id, pieza])));
       const piezas = (o.data.order_items || []).map(x => porItem[x.item && x.item.id]).filter(Boolean);
       if (!piezas.length) return;
       await marcarAgotadas(piezas, o.data.date_closed || o.data.date_created || new Date().toISOString());
-      for (const p of piezas) { mapa[p].estado = 'vendida'; mapa[p].vendida = new Date().toISOString(); }
+      const vendidas = new Set((o.data.order_items || []).map(x => x.item && x.item.id));
+      for (const p of piezas) { mapa[p].estado = 'vendida'; mapa[p].vendida = new Date().toISOString(); mapa[p].pausados = [...new Set([...(mapa[p].pausados || []), ...itemsDe(mapa[p]).filter(id => vendidas.has(id))])]; }
       await putJ(env, K_MAPA, mapa);
       await anotar(env, { evento: { tipo: 'venta', detalle: `Venta en Mercado Libre: ${piezas.join(', ')}` } });
     } catch (e) { await anotar(env, { evento: { tipo: 'error', detalle: 'Aviso de venta: ' + e.message } }); }
