@@ -6,6 +6,34 @@
   "ciudad": "Cartagena",
   "texto": "Envío solo a Cartagena: $50.000. Para el resto del país, escríbenos por WhatsApp."
  },
+ "promo": {
+  "codigo": "ESTRENA2027",
+  "nombre": "Estrena 2027",
+  "inicio": "2026-12-31T00:00:00-05:00",
+  "fin": "2027-01-01T23:59:59-05:00",
+  "descuentos": {
+   "p05": 20,
+   "p08": 20,
+   "p09": 20,
+   "p10": 20,
+   "p11": 20,
+   "p12": 20,
+   "p13": 20,
+   "p14": 20,
+   "p15": 20,
+   "p16": 20,
+   "p17": 20,
+   "p18": 17,
+   "p20": 20,
+   "p21": 20,
+   "p24": 20,
+   "p25": 20,
+   "p26": 20,
+   "p27": 20,
+   "p30": 20
+  },
+  "terminos": "Promoción ESTRENA2027 de Bisel Norte. Vigencia: desde el 31 de diciembre de 2026 a las 12:00 a. m. hasta el 1 de enero de 2027 a las 11:59:59 p. m., hora de Colombia. Descuento de 20 % sobre el precio publicado de cada reloj individual; en el Invicta Pro Diver 44715 el descuento es de 17 %. No aplica a combos, al Ascua ni a piezas bajo pedido. Se usa escribiendo el código ESTRENA2027 en el carrito de esta página; las piezas en preventa y las que pasan de $2.500.000 por pago se compran por WhatsApp (+57 310 822 6054) con el mismo código. No es acumulable con otras promociones. Son piezas únicas, hasta agotar existencias. El envío en Cartagena ($50.000) no tiene descuento. Pago en línea con Wompi o por WhatsApp. Cambios y devoluciones: 5 días hábiles, sin uso, con caja y etiquetas."
+ },
  "combos": [
   {
    "id": "p01",

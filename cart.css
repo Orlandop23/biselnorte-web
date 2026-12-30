@@ -33,3 +33,5 @@ dialog.cart::backdrop{background:rgba(20,33,61,.55)}
 .cart .pay[disabled]{opacity:.5;cursor:not-allowed}
 .cart .safe{font-size:12.5px;color:var(--mute);text-align:center}
 .testbar{background:#8a2a1f;color:#fff;text-align:center;font-size:13px;padding:6px 12px}
+.cart .code{display:grid;gap:6px;margin:4px 0 12px}.cart .code label{font-size:13px;color:var(--mute)}.cart .code div{display:flex;gap:8px}.cart .code input{flex:1;text-transform:uppercase;letter-spacing:.06em}.cart .code button{min-height:44px;padding:0 16px;border:1px solid var(--noche);background:var(--noche);color:var(--esc);border-radius:2px;cursor:pointer;font:500 14px Inter,sans-serif}
+.cart s{color:var(--mute)}.off{color:#2f6b3a;font-style:normal;font-weight:600}

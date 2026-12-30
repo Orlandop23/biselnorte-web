@@ -92,13 +92,32 @@ const leerCatalogo = async env => {
 // Reglas de venta en línea (las mismas que usa la página):
 // solo piezas «Disponible», combos con todas sus piezas disponibles,
 // y un total que no pase el tope por pago.
-export function priceCart(cat, ids) {
+// Promoción con código (catalog.json → promo): descuento por pieza, solo relojes
+// sueltos «Disponible», solo entre inicio y fin. La hora la pone esta función, no el navegador.
+export function promoVigente(cat, ahora = Date.now()) {
+  const p = cat.promo;
+  if (!p || !p.codigo || !p.descuentos) return null;
+  const ini = Date.parse(p.inicio), fin = Date.parse(p.fin);
+  return ahora >= ini && ahora <= fin ? p : null;
+}
+export function precioConCodigo(it, promo) {
+  const d = promo && promo.descuentos[it.id];
+  return Number.isInteger(d) && d > 0 && d <= 30 ? Math.round(it.precio * (100 - d) / 100) : it.precio;
+}
+
+export function priceCart(cat, ids, codigo = '', ahora = Date.now()) {
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 20) throw new Error('Carrito vacío o inválido');
   const uniq = [...new Set(ids)];
   if (uniq.length !== ids.length) throw new Error('Cada pieza va una sola vez');
   const items = Object.fromEntries(cat.items.map(i => [i.id, i]));
   const combos = Object.fromEntries(cat.combos.map(c => [c.id, c]));
-  let total = 0; const lines = []; const usados = new Set();
+  let promo = null;
+  const cod = String(codigo || '').trim().toUpperCase();
+  if (cod) {
+    promo = promoVigente(cat, ahora);
+    if (!promo || cod !== String(promo.codigo).toUpperCase()) throw new Error(`El código ${cod.slice(0, 20)} no es válido o no está vigente`);
+  }
+  let total = 0, descuento = 0; const lines = []; const usados = new Set();
   const usar = (ids, nombre) => {
     for (const x of ids) { if (usados.has(x)) throw new Error(`${nombre} repite un reloj que ya está en el carrito`); usados.add(x); }
   };
@@ -107,7 +126,9 @@ export function priceCart(cat, ids) {
       const it = items[id];
       if (it.estado !== 'd') throw new Error(`${it.nombre} no está disponible para pago en línea`);
       usar([id], it.nombre);
-      total += it.precio; lines.push({ id, nombre: it.nombre, precio: it.precio });
+      const precio = precioConCodigo(it, promo);
+      total += precio; descuento += it.precio - precio;
+      lines.push(precio < it.precio ? { id, nombre: it.nombre, precio, precio_lista: it.precio } : { id, nombre: it.nombre, precio });
     } else if (combos[id]) {
       const c = combos[id];
       if (!c.componentes.every(x => items[x] && items[x].estado === 'd')) throw new Error(`${c.nombre} no está disponible para pago en línea`);
@@ -119,7 +140,7 @@ export function priceCart(cat, ids) {
   if (cat.envio && Number.isInteger(cat.envio.precio)) envio = cat.envio.precio;
   total += envio;
   if (cat.tope_por_pago && total > cat.tope_por_pago) throw new Error('El total pasa el tope por pago');
-  return { lines, envio, total };
+  return { lines, envio, total, descuento, codigo: promo ? promo.codigo : null };
 }
 
 const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
@@ -129,7 +150,7 @@ async function checkout(req, env, h) {
   let body; try { body = await req.json(); } catch { return json({ error: 'Solicitud inválida' }, 400, h); }
   let cat; try { cat = await leerCatalogo(env); } catch (e) { return json({ error: e.message }, 502, h); }
   cat = conAgotados(cat, agotados(cat, await leerVentas(env, true)));
-  let priced; try { priced = priceCart(cat, body.items); } catch (e) { return json({ error: e.message }, 400, h); }
+  let priced; try { priced = priceCart(cat, body.items, body.codigo); } catch (e) { return json({ error: e.message }, 400, h); }
 
   const c = body.cliente || {};
   const cliente = {
@@ -167,7 +188,7 @@ async function checkout(req, env, h) {
     'shipping-address:phone-number': cliente.celular,
     'shipping-address:name': cliente.nombre,
   });
-  return json({ url: CHECKOUT + '?' + p.toString(), reference, total: priced.total, lines: priced.lines, envio: priced.envio }, 200, h);
+  return json({ url: CHECKOUT + '?' + p.toString(), reference, total: priced.total, lines: priced.lines, envio: priced.envio, descuento: priced.descuento, codigo: priced.codigo }, 200, h);
 }
 
 async function estado(url, env, h, ctx) {
@@ -226,7 +247,7 @@ export default {
     if (req.method === 'GET' && url.pathname === '/agotados') return listaAgotados(env, h);
     // Diagnóstico sin revelar claves: solo dice qué está configurado.
     const pk = env.WOMPI_PUBLIC_KEY || '', sec = env.WOMPI_INTEGRITY || '';
-    return json({ ok: true, servicio: 'Bisel Norte · pagos', version: 3,
+    return json({ ok: true, servicio: 'Bisel Norte · pagos', version: 4,
       llave_publica: pk ? (pk.startsWith('pub_test_') ? 'pruebas' : pk.startsWith('pub_prod_') ? 'produccion' : 'desconocida') : 'falta',
       secreto_integridad: sec ? (/test/i.test(sec.slice(0, 12)) ? 'pruebas' : /prod/i.test(sec.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',
       secreto_eventos: env.WOMPI_EVENTS ? (/test/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'pruebas' : /prod/i.test(env.WOMPI_EVENTS.slice(0, 12)) ? 'produccion' : 'presente') : 'falta',

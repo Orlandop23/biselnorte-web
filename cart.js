@@ -1,7 +1,7 @@
 // Carrito de Bisel Norte. Lee la lista de precios de catalog.json; la función
 // de pago vuelve a calcular el total, así que el precio no depende del navegador.
 window.BNCart = (() => {
-  const KEY = 'bn_cart';
+  const KEY = 'bn_cart', KEYC = 'bn_code';
   let cat = null, cfg = {};
   const fmt = n => '$' + n.toLocaleString('es-CO').replace(/,/g, '.');
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
@@ -20,10 +20,18 @@ window.BNCart = (() => {
     const used = new Set(ids.flatMap(parts));
     return parts(id).some(p => used.has(p));
   };
+  // Promoción con código (catalog.json → promo). La función de pago vuelve a revisar código, fechas y precios.
+  const promo = () => cat && cat.promo && cat.promo.codigo ? cat.promo : null;
+  const vigente = (t = Date.now()) => { const p = promo(); return !!p && t >= Date.parse(p.inicio) && t <= Date.parse(p.fin); };
+  const code = () => { const c = (localStorage.getItem(KEYC) || '').toUpperCase(); const p = promo(); return p && c === p.codigo.toUpperCase() && vigente() ? p.codigo : ''; };
+  const pct = id => { const p = promo(); const d = p && p.descuentos[id]; return Number.isInteger(d) ? d : 0; };
+  const conCodigo = id => { const x = find(id); const d = pct(id); return d ? Math.round(x.precio * (100 - d) / 100) : x.precio; };
+  const price = id => code() ? conCodigo(id) : (find(id)?.precio || 0);
   const totals = ids => {
-    const sub = ids.reduce((s, id) => s + (find(id)?.precio || 0), 0);
+    const lista = ids.reduce((s, id) => s + (find(id)?.precio || 0), 0);
+    const sub = ids.reduce((s, id) => s + price(id), 0);
     const envio = cat.envio && Number.isInteger(cat.envio.precio) ? cat.envio.precio : null;
-    return { sub, envio, total: sub + (envio || 0) };
+    return { lista, desc: lista - sub, sub, envio, total: sub + (envio || 0) };
   };
 
   function toggle(id) {
@@ -51,9 +59,11 @@ window.BNCart = (() => {
     if (!ids.length) { b.innerHTML = `${note ? `<p class="msg">${note}</p>` : ''}<p>Tu carrito está vacío.</p>`; return; }
     const ready = !!cfg.pagos;
     b.innerHTML = `${note ? `<p class="msg">${note}</p>` : ''}
-<ul>${ids.map(id => { const x = find(id); const img = (cfg.img || 'img/') + id + '.jpg';
-      return `<li><img src="${img}" alt=""><div><b>${x.nombre}</b><span>${fmt(x.precio)}</span></div><button type="button" data-rm="${id}">Quitar</button></li>`; }).join('')}</ul>
-<div class="sum"><span>Subtotal</span><span>${fmt(t.sub)}</span>
+<ul>${ids.map(id => { const x = find(id); const img = (cfg.img || 'img/') + id + '.jpg'; const pr = price(id);
+      return `<li><img src="${img}" alt=""><div><b>${x.nombre}</b><span>${pr < x.precio ? `<s>${fmt(x.precio)}</s> ${fmt(pr)} <em class="off">−${pct(id)} %</em>` : fmt(x.precio)}</span></div><button type="button" data-rm="${id}">Quitar</button></li>`; }).join('')}</ul>
+${promo() && Date.now() <= Date.parse(promo().fin) ? `<form class="code" id="codeForm"><label for="codeIn">Código de descuento</label><div><input id="codeIn" autocomplete="off" autocapitalize="characters" maxlength="20" value="${code() || ''}" placeholder="Escribe tu código"><button type="submit">${code() ? 'Quitar' : 'Aplicar'}</button></div></form>` : ''}
+<div class="sum"><span>Subtotal</span><span>${fmt(t.lista)}</span>
+${t.desc ? `<span>Descuento ${code()}</span><span class="off">−${fmt(t.desc)}</span>` : ''}
 <span>Envío</span><span>${t.envio === null ? 'Por definir' : t.envio === 0 ? 'Gratis' : fmt(t.envio)}</span>
 <span class="tot">Total</span><span class="tot">${fmt(t.total)}</span></div>
 ${cat.envio && cat.envio.texto ? `<p class="safe">${cat.envio.texto}</p>` : ''}
@@ -69,8 +79,21 @@ ${cat.envio && cat.envio.ciudad ? `<label>Ciudad<input name="ciudad" value="${ca
 <button class="btn pay" type="submit" ${ready ? '' : 'disabled'}>${ready ? 'Pagar ' + fmt(t.total) + ' con Wompi' : 'El pago en línea se activa pronto'}</button>
 <p class="safe">Pagas en la página segura de Wompi con tarjeta, PSE o Nequi.</p>
 </form>`;
+    const cf = document.getElementById('codeForm');
+    if (cf) cf.onsubmit = e => { e.preventDefault(); applyCode(document.getElementById('codeIn').value); };
     b.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => save(load().filter(i => i !== x.dataset.rm)));
     const f = document.getElementById('payForm'); f.onsubmit = e => { e.preventDefault(); pay(f); };
+  }
+
+  function applyCode(v) {
+    const p = promo(), c = String(v || '').trim().toUpperCase();
+    if (code() || !c) { localStorage.removeItem(KEYC); return draw(); }
+    if (!p || c !== p.codigo.toUpperCase()) return draw('Ese código no existe. Revísalo o escríbenos por WhatsApp.');
+    if (Date.now() < Date.parse(p.inicio)) return draw(`El código ${p.codigo} se activa el 31 de diciembre a las 12:00 a. m. (hora de Colombia).`);
+    if (!vigente()) return draw(`El código ${p.codigo} ya no está vigente.`);
+    localStorage.setItem(KEYC, p.codigo);
+    const ids = load(); const ok = ids.filter(id => pct(id) > 0).length;
+    draw(ok ? `Código ${p.codigo} aplicado.` : `El código ${p.codigo} quedó listo, pero no aplica a las piezas de tu carrito (combos, Ascua y piezas bajo pedido no tienen descuento).`);
   }
 
   async function pay(f) {
@@ -83,10 +106,10 @@ ${cat.envio && cat.envio.ciudad ? `<label>Ciudad<input name="ciudad" value="${ca
     err.hidden = true; btn.disabled = true; btn.textContent = 'Abriendo Wompi…';
     try {
       const r = await fetch(cfg.pagos + '/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: load(), cliente: d }) });
+        body: JSON.stringify({ items: load(), cliente: d, codigo: code() }) });
       const j = await r.json();
       if (!r.ok || !j.url) throw new Error(j.error || 'No se pudo iniciar el pago');
-      localStorage.setItem('bn_last', JSON.stringify({ ref: j.reference, items: j.lines, total: j.total }));
+      localStorage.setItem('bn_last', JSON.stringify({ ref: j.reference, items: j.lines, total: j.total, descuento: j.descuento || 0, codigo: j.codigo || '' }));
       location.href = j.url;
     } catch (e) {
       err.textContent = e.message + '. Inténtalo de nuevo o escríbenos por WhatsApp.'; err.hidden = false;
@@ -109,5 +132,5 @@ ${cat.envio && cat.envio.ciudad ? `<label>Ciudad<input name="ciudad" value="${ca
     d.addEventListener('click', e => { if (e.target === d) d.close(); });
     paint();
   }
-  return { init, status, paint, fmt, clear: () => save([]) };
+  return { init, status, paint, fmt, clear: () => save([]), promo, vigente, conCodigo, pct, open };
 })();
